@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+message: "If you use this formalization or paper, please cite it using the metadata below."
+title: "Quotient-Native Non-Reversible Pollard-Rho Mixing and Standard-Model Optimal Collision Bounds (Lean 4 Formalization)"
+type: software
+version: "v1.0.0"
+date-released: 2026-12-17
+authors:
+  - family-names: Kumar
+    given-names: Saurabh
+    orcid: "https://orcid.org/0009-0004-7944-3492"
+repository-code: "https://github.com/sorukumar/quotient-rho-mixing-lean"
+url: "https://sorukumar.com/"
+license: Apache-2.0
+abstract: >-
+  Complete, sorry-free Lean 4 (v4.35.0 + Mathlib) formalization proving nine original theorems
+  across four milestones (M1-M4) establishing quotient-native non-reversible Markov mixing,
+  stationary bias and fruitless-cycle obstructions, and the first standard-model (zero Random
+  Oracle Model) optimal O(sqrt(r/m)) group-operation collision and discrete-logarithm recovery
+  bounds for automorphism-quotient Pollard-rho on (Z/rZ)/Lambda:
+  (1) exact quotient operator factorization, column-sum defect identity, and stationary-free
+  power identity Q0 * P^t = (Q0 * P * Q0)^t for every orbit section rep;
+  (2) universal arbitrary-section sqrt(m) * lambda_Cay(R) L^2(mu_orb) contraction, spectral gap,
+  unique stationary distribution pi, and M2 doubling-branch extension;
+  (3) worst-case total-variation and entrywise mixing, stationary chi-squared control sqrt(chi^2)
+  <= eps, and uniform-in-t L^2(mu_orb) defect control eliminating burn-in;
+  (4) exact continuum min-rep 2-step stationary ramp law (TV = |2p - 1|/4, kappa = 1 +
+  (2p - 1)^2/3) and finite-r zero-in-degree law at [0] for canonicalized addends;
+  (5) universal fruitless 2l-cycle identities for even m >= 2, exact M3 symmetrized-pool
+  lumpability/reversibility paired with m-fold 2-cycle and m^2-fold 4-cycle fruitless traps,
+  and memoryless single-walk survival ceilings;
+  (6) explicit GF(2^s) t-wise independent polynomial hash construction and exact q-trail
+  trajectory law equivalence to a full random oracle for q * (L - 1) <= t (including coalescing
+  trails);
+  (7) Hilbert-Schmidt trace bound ||T||_HS^2 <= alpha_r * r / k - 1, trail self-collision bound
+  eta_ub(L), B-truncation heavy-set bound, and Bonferroni double-intersection bound;
+  (8) standard-model multi-trail quotient Pollard-rho Paley-Zygmund collision lower bound with
+  explicit O(log^2 r)-bit seed (zero ROM), Hoeffding-without-replacement concentration at sharp
+  k = Theta(m ln r) (with a large concrete finite-r constant), and exact 1 - 1/r discrete-log
+  recovery; and
+  (9) standard-model distinguished-point quotient Pollard-rho with a 2-wise independent affine
+  DP predicate, proving detection factor >= 1 / (2 - 1/L), exact expected storage 2 M L |A|/|F|,
+  and exact 1 - 1/r discrete-log recovery.
+keywords:
+  - Pollard Rho Algorithm
+  - Elliptic Curve Discrete Logarithm Problem
+  - Automorphism Quotient
+  - Non-Reversible Markov Chains
+  - Standard Model
+  - Bounded Independence
+  - Polynomial Hashing
+  - Distinguished Points
+  - Fruitless Cycles
+  - Spectral Gap
+  - Lean 4
+  - Formal Verification
+  - Mathlib

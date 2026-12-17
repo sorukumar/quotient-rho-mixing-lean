@@ -1,0 +1,526 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Quotient-Native Non-Reversible Pollard-Rho Mixing and Standard-Model Optimal Collision Bounds"
+  description: >-
+    Machine-checked Lean 4 (v4.35.0 + Mathlib) formalization proving nine
+    original theorems across four milestones (M1–M4) on non-reversible
+    k-adding Pollard-rho Markov chains and standard-model (zero Random Oracle
+    Model) collision and discrete-logarithm recovery bounds over automorphism
+    quotients `(Z/rZ)/Lambda` (`|Lambda| = m >= 2`), directly supporting
+    rigorous classical security-margin analysis for prime-order elliptic curves
+    endowed with negation and CM endomorphisms (such as secp256k1, BLS12-381,
+    BN254, Curve25519, Pallas, and Vesta). Every theorem is proved
+    unconditionally from Mathlib with zero `sorry`, zero `native_decide`, and
+    standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+    Milestone M1 (Theorems 1–3, Quotient-Native Non-Reversible Spectral Theory):
+    (1) `quotient_operator_identities`: for any prime `r`, subgroup `Lambda <=
+    (ZMod r)*`, arbitrary orbit section `rep`, and `k >= 1` addends `R`, proves
+    the exact quotient operator factorization `P = symProj . secWeight .
+    cayleyOp`, the exact column-sum defect identity in terms of `secWeight - 1`,
+    and the stationary-free power identity `Q0 * P^t = (Q0 * P * Q0)^t`;
+    (2) `universal_section_quotient_contraction`: proves the universal,
+    section-independent `L^2(mu_orb)` contraction `||(Q0 * P * Q0) f|| <= gamma
+    * ||f||` with `gamma = sqrt(m) * lambda_Cay(R)`, spectral gap and unique
+    stationary distribution `pi` whenever `gamma < 1`, and the M2 doubling
+    branch extension `Pm2 = (1 - pd) P + pd D` with contraction factor
+    `gamma_m2 = (1 - pd) * gamma + pd`;
+    (3) `quotient_mixing_and_stationary_chi2`: whenever `gamma < 1`, proves
+    worst-case total-variation mixing `<= sqrt(r) * gamma^t`, entrywise
+    mixing, stationary `chi^2` and TV control `sqrt(chi^2) <= eps =
+    sqrt(1 - 1/m) * gamma / (1 - gamma)`, and uniform-in-`t` `L^2(mu_orb)`
+    defect control `||nu_t / mu_orb - 1||_{L^2(mu_orb)} <= eps` for all `t >= 0`
+    (eliminating burn-in `D`).
+    Milestone M2 (Theorems 4–5, Stationary Bias and Obstruction Theory):
+    (4) `min_rep_continuum_ramp_and_zero_indegree`: proves exact 2-step
+    convergence and stationarity of the continuum `min`-rep kernel `contKp` to
+    the linear ramp `contRamp p v = 1 + (2p - 1)(2v - 1)` with exact TV
+    `|2p - 1|/4` and collision speedup `kappa = 1 + (2p - 1)^2/3`, plus the
+    finite-`r` exact column sum at `[0]` and zero-in-degree law `P(u, [0]) = 0`
+    and `pi([0]) = 0` whenever all addends are nonzero and canonicalized;
+    (5) `obstruction_fruitless_cycles_and_m3_trap`: for even `m >= 2`, proves
+    universal fruitless `2l`-cycle algebraic identities for all `l >= 1`, exact
+    section-independence, `mu_orb`-reversibility, and orbit-averaged Fourier
+    eigenvectors for `Lambda`-symmetrized addend pools (M3) paired with exact
+    `m`-fold 2-cycle and `m^2`-fold 4-cycle fruitless traps, and explicit
+    memoryless single-walk survival ceilings `(1 - (1 - 1/k)/(mk))^K` (random
+    section) and `(1 - (1 - 1/k)/k)^K` (M3 under any deterministic section).
+    Milestone M3 (Theorems 6–7, Bounded Independence and Trail Concentration):
+    (6) `gf2_poly_twise_indep_and_qtrail_equiv`: proves existence of an
+    explicit `GF(2^s)` field embedding with balanced `ZMod 2`-linear projection
+    to `Fin (2^b)`, exact `t`-wise independence of degree-`(t - 1)` polynomial
+    hashes `polyHash`, and exact `q`-trail trajectory law equivalence to a full
+    random oracle whenever `q * (L - 1) <= t` (including coalescing trails);
+    (7) `trail_survival_truncation_and_bonferroni`: proves the Hilbert-Schmidt
+    bound `||T||_{HS}^2 <= alpha_r * r / k - 1` and trace bounds `|tr(T^s)| <=
+    gamma^(s-2) * alpha_r * r / k`, the finite-`r` trail self-collision bound
+    `eta_ub(L)` (scaling as `O(m L / k + L^2 m / r)`), the `B`-truncation
+    heavy-set bound `eta_H <= delta_h`, and the Bonferroni double-intersection
+    bound.
+    Milestone M4 (Theorems 8–9, Standard-Model Multi-Trail and DP Pollard-Rho):
+    (8) `standard_model_multitrail_quotient_rho`: proves the explicit
+    finite-`r` Paley-Zygmund multi-trail collision lower bound under `polyHash`
+    at `t = 4(L - 1)` (`O(log^2 r)`-bit seed, zero ROM), Hoeffding's
+    without-replacement concentration over injective nonzero addends certifying
+    `gamma < gamma_0` with probability `>= 1 - 1/r` at sharp `k = Theta(m ln r)`
+    (with a large explicit concrete constant), and exact `1 - 1/r` discrete-log
+    recovery for every fixed hash `h`;
+    (9) `standard_model_dp_quotient_rho`: proves the distinguished-point
+    corollary over length-`2L` trails under `polyHash` at `t = 4(2L - 1)` and a
+    2-wise independent affine DP predicate `affineDP` of density `>= 1/L`,
+    yielding detection factor `>= 1 / (2 - 1/L)`, exact expected DP storage
+    `2 M L |A|/|F|` (`<= 2M(1 + L/|F|)` at optimal threshold), and exact
+    `1 - 1/r` discrete-log recovery.
+    Transparent scope boundaries: (i) the explicit finite-`r` constant in
+    `k = Theta(m ln r)` is large (`k / (m ln r) ~ 296-527` at `gamma_0 = 1/6`),
+    so the bound targets asymptotic/cryptographic scales rather than small-`r`
+    tuning; (ii) while total group operations (walk additions and Shamir-trick
+    trail starts) are optimal `O(sqrt(r/m))` with zero extra log factor,
+    evaluating the degree-`O(log r)` polynomial hash over `GF(2^s)` carries an
+    `O(log r)` per-step finite-field arithmetic overhead; and (iii) the
+    zero-seed fixed public hash problem and constant-`k = O(1)` quotient
+    expansion remain open problems outside the formal suite.
+  authors:
+    - "Saurabh Kumar"
+  responsible_maintainers:
+    - "Saurabh Kumar"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quotient-Native Non-Reversible Pollard-Rho Mixing and Standard-Model Optimal Collision Bounds (original formal statements and proofs)"
+    authors:
+      - "Saurabh Kumar"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Author ORCID: 0009-0004-7944-3492 (GitHub: sorukumar). Original formal
+      statements and machine-checked proofs across all nine compared theorems
+      (Theorems 1–9):
+      (i) exact quotient operator factorization, column-sum defect, and
+      stationary-free power identity `Q0 * P^t = (Q0 * P * Q0)^t` (Theorem 1);
+      (ii) universal arbitrary-section `sqrt(m) * lambda_Cay(R)` `L^2(mu_orb)`
+      contraction, spectral gap, unique stationarity, and M2 doubling-branch
+      extension (Theorem 2);
+      (iii) worst-case TV/entrywise mixing, stationary `chi^2` control, and
+      uniform-in-`t` `L^2(mu_orb)` defect control eliminating burn-in
+      (Theorem 3);
+      (iv) exact continuum `min`-rep 2-step ramp law (`TV = |2p - 1|/4`,
+      `kappa = 1 + (2p - 1)^2/3`) and finite-`r` zero-in-degree law at `[0]`
+      (Theorem 4);
+      (v) universal fruitless `2l`-cycle algebraic identities, M3 exact
+      lumpability/reversibility paired with `m`-fold 2-cycle and `m^2`-fold
+      4-cycle traps, and memoryless single-walk survival ceilings (Theorem 5);
+      (vi) explicit `GF(2^s)` `t`-wise independent polynomial hash construction
+      and exact `q`-trail trajectory law equivalence to a random oracle for
+      `q*(L - 1) <= t` including coalescing trajectories (Theorem 6);
+      (vii) Hilbert-Schmidt trace bound `||T||_HS^2 <= alpha_r * r / k - 1`,
+      finite-`r` trail self-collision bound `eta_ub(L)`, `B`-truncation
+      heavy-set bound, and Bonferroni double-intersection bound (Theorem 7);
+      (viii) standard-model multi-trail quotient Pollard-rho Paley-Zygmund
+      collision bound with explicit `O(log^2 r)`-bit seed, Hoeffding
+      without-replacement `k = Theta(m ln r)` instantiation, and exact `1 - 1/r`
+      discrete-log recovery (Theorem 8); and
+      (ix) standard-model distinguished-point quotient Pollard-rho with a
+      2-wise independent affine DP predicate, exact expected storage, and exact
+      `1 - 1/r` recovery (Theorem 9).
+    author_endorsement: "participated"
+  - title: "Probability Inequalities for Sums of Bounded Random Variables"
+    authors:
+      - "Wassily Hoeffding"
+    id: "doi:10.1080/01621459.1963.10500830"
+    type: "paper"
+    location: "Journal of the American Statistical Association 58(301), pp. 13–30 (1963)"
+    relationship: "other"
+    note: >-
+      Theorem 8 formalizes Hoeffding's Theorem 4 (convexity reduction from
+      sampling without replacement to i.i.d. sampling with replacement) to
+      establish the exponential tail bound on `lambda_Cay(R)` over injective
+      nonzero addend tuples `R : Fin k -> ZMod r` at `k = Theta(m ln r)`.
+    author_endorsement: "not-contacted"
+  - title: "A Birthday Paradox for Markov chains with an optimal bound for collision in the Pollard Rho algorithm for discrete logarithm"
+    authors:
+      - "Jeong Han Kim"
+      - "Ravi Montenegro"
+      - "Yuval Peres"
+      - "Prasad Tetali"
+    id: "doi:10.1214/09-AAP625"
+    type: "paper"
+    location: "The Annals of Applied Probability 20(2), pp. 495–521 (2010)"
+    relationship: "background"
+    note: >-
+      Established the optimal `O(sqrt(r))` collision bound for a single
+      Pollard-rho walk on `Z/rZ` (without automorphism quotient) in the Random
+      Oracle Model. Theorems 1–3 and 6–9 extend Markov-chain collision analysis
+      to arbitrary-section non-reversible automorphism quotients `(Z/rZ)/Lambda`
+      and eliminate the Random Oracle Model via multi-trail `O(log r)`-wise
+      independent polynomial hashing.
+    author_endorsement: "not-contacted"
+  - title: "Parallel Collision Search with Cryptanalytic Applications"
+    authors:
+      - "Paul C. van Oorschot"
+      - "Michael J. Wiener"
+    id: "doi:10.1007/PL00003816"
+    type: "paper"
+    location: "Journal of Cryptology 12(1), pp. 1–28 (1999)"
+    relationship: "background"
+    note: >-
+      Introduced parallel multi-trail distinguished-point collision search under
+      idealized uniform random-oracle transitions; Theorems 8–9 provide a
+      standard-model (`O(log^2 r)`-bit seed) finite-`r` analysis of multi-trail
+      and distinguished-point quotient Pollard-rho directly for the actual
+      non-reversible `k`-adding quotient walk.
+    author_endorsement: "not-contacted"
+  - title: "Faster Attacks on Elliptic Curve Cryptosystems"
+    authors:
+      - "Michael J. Wiener"
+      - "Robert J. Zuccherato"
+    id: "doi:10.1007/3-540-48892-8_15"
+    type: "paper"
+    location: "Selected Areas in Cryptography (SAC 1998), LNCS 1556, pp. 190–200 (1999)"
+    relationship: "background"
+    note: >-
+      Introduced equivalence-class Pollard-rho search over negation and
+      automorphism orbits and identified fruitless 2-cycles on quotient walks;
+      Theorems 4–5 analyze canonicalizer stationary bias, universal fruitless
+      `2l`-cycles, and memoryless survival ceilings.
+    author_endorsement: "not-contacted"
+  - title: "Improving the Parallelized Pollard Lambda Search on Anomalous Binary Curves"
+    authors:
+      - "Robert P. Gallant"
+      - "Robert J. Lambert"
+      - "Scott A. Vanstone"
+    id: "doi:10.1090/S0025-5718-99-01119-9"
+    type: "paper"
+    location: "Mathematics of Computation 69(232), pp. 1699–1705 (2000)"
+    relationship: "background"
+    note: >-
+      Formulated automorphism-orbit equivalence-class walks on elliptic curves
+      and analyzed fruitless-cycle trapping, motivating the quotient-native
+      spectral and multi-trail analysis in Theorems 1–9.
+    author_endorsement: "not-contacted"
+  - title: "On the Use of the Negation Map in the Pollard Rho Method"
+    authors:
+      - "Joppe W. Bos"
+      - "Thorsten Kleinjung"
+      - "Arjen K. Lenstra"
+    id: "doi:10.1007/978-3-642-14518-6_9"
+    type: "paper"
+    location: "Algorithmic Number Theory Symposium (ANTS-IX 2010), LNCS 6197, pp. 66–82 (2010)"
+    relationship: "background"
+    note: >-
+      Analyzed negation-map fruitless cycles and lookahead mitigations in
+      Pollard-rho; Theorem 5 proves universal fruitless `2l`-cycle identities
+      for all even `m >= 2` and exposes the M3 symmetrized-pool `m`-fold and
+      `m^2`-fold trap obstructions.
+    author_endorsement: "not-contacted"
+  - title: "Monte Carlo Methods for Index Computation (mod p)"
+    authors:
+      - "John M. Pollard"
+    id: "doi:10.1090/S0025-5718-1978-0491431-9"
+    type: "paper"
+    location: "Mathematics of Computation 32(143), pp. 918–924 (1978)"
+    relationship: "background"
+    note: >-
+      Introduced the Pollard-rho discrete-logarithm algorithm and `k`-adding
+      walk framework underlying this formalization.
+    author_endorsement: "not-contacted"
+  - title: "New Hash Functions and Their Use in Authentication and Set Equality"
+    authors:
+      - "Mark N. Wegman"
+      - "J. Lawrence Carter"
+    id: "doi:10.1016/0022-0000(81)90033-7"
+    type: "paper"
+    location: "Journal of Computer and System Sciences 22(3), pp. 265–279 (1981)"
+    relationship: "background"
+    note: >-
+      Introduced strongly universal (`t`-wise independent) polynomial hash
+      families over finite fields, specialized in Theorems 6, 8, and 9 to
+      `GF(2^s)` polynomial hashes (`t = 4(L - 1)` / `4(2L - 1)`) and 2-wise
+      independent affine DP predicates.
+    author_endorsement: "not-contacted"
+  - title: "Random Cayley graphs and expanders"
+    authors:
+      - "Noga Alon"
+      - "Yuval Roichman"
+    id: "doi:10.1002/rsa.3240050203"
+    type: "paper"
+    location: "Random Structures & Algorithms 5(2), pp. 271–284 (1994)"
+    relationship: "background"
+    note: >-
+      Background reference for `O(log |G|)` random Cayley expansion; Theorems 2
+      and 8 establish the sharp `k = Theta(m ln r)` mixing and collision regime
+      for arbitrary-section quotient walks via `sqrt(m) * lambda_Cay(R)`.
+    author_endorsement: "not-contacted"
+  - title: "Random Walks Arising in Random Number Generation"
+    authors:
+      - "F. R. K. Chung"
+      - "Persi Diaconis"
+      - "R. L. Graham"
+    id: "doi:10.1214/aop/1176992088"
+    type: "paper"
+    location: "The Annals of Probability 15(3), pp. 1148–1165 (1987)"
+    relationship: "background"
+    note: >-
+      Background reference for affine random-walk mixing; noted in scope
+      discussion as a barrier explanation for why constant-`k = O(1)` quotient
+      expansion (with state-dependent `mu_m` canonicalizer twists) remains an
+      open conjecture outside the formal suite.
+    author_endorsement: "not-contacted"
+
+related_formalizations: []
+
+classification:
+  arxiv:
+    - "cs.CR"
+    - "math.PR"
+    - "math.NT"
+    - "cs.LO"
+  msc2020:
+    - "94A60"
+    - "60J10"
+    - "68V20"
+    - "11Y16"
+    - "60C05"
+
+status:
+  scope: >-
+    Complete, sorry-free formalization of all nine frozen theorems across
+    Milestones M1–M4 in Lean 4.35.0 + Mathlib, relying strictly on
+    `[propext, Classical.choice, Quot.sound]` with zero `native_decide`:
+    quotient operator factorization, column defect, stationary-free powers,
+    universal arbitrary-section `sqrt(m) * lambda_Cay(R)` contraction (plus M2
+    doubling), TV/entrywise mixing, stationary `chi^2`, and uniform-in-`t`
+    `L^2(mu_orb)` defect control (M1, Theorems 1–3); continuum `min`-rep 2-step
+    ramp law, finite-`r` zero-in-degree law at `[0]`, universal fruitless
+    `2l`-cycles, M3 lumpability and `m`-fold / `m^2`-fold traps, and memoryless
+    single-walk survival ceilings (M2, Theorems 4–5); explicit `GF(2^s)`
+    `t`-wise independent polynomial hash construction, exact `q`-trail
+    trajectory law equivalence to a random oracle, Hilbert-Schmidt trace bound,
+    trail self-collision bound `eta_ub(L)`, `B`-truncation heavy-set bound, and
+    Bonferroni double-intersection bound (M3, Theorems 6–7); and explicit
+    finite-`r` standard-model multi-trail and 2-wise independent
+    distinguished-point quotient Pollard-rho Paley-Zygmund collision bounds
+    (`O(log^2 r)`-bit seed, zero ROM), Hoeffding-without-replacement
+    `k = Theta(m ln r)` concentration, exact expected DP storage, and exact
+    `1 - 1/r` discrete-logarithm recovery (M4, Theorems 8–9).
+    Not formalized (explicit open problems and modeling boundaries):
+    (1) the concrete constant in `k = Theta(m ln r)` is large
+    (`k / (m ln r) ~ 296-527` at `gamma_0 = 1/6`), so the finite-`r` explicit
+    bound is tailored to asymptotic/cryptographic scales rather than small-`r`
+    tuning;
+    (2) total elliptic-curve group operations are optimal `O(sqrt(r/m))`
+    (zero extra log factor), while per-step evaluation of the degree-`O(log r)`
+    polynomial hash over `GF(2^s)` incurs an `O(log r)` finite-field arithmetic
+    cost;
+    (3) proving `O(sqrt(r/m))` collision for a zero-seed fixed public hash
+    (e.g. `h(u) = rep(u) mod k`, open even on `Z/rZ` without quotient),
+    proving constant-`k = O(1)` quotient expansion (beyond `lambda_Cay(R)` and
+    Chung-Diaconis-Graham), proving exact non-asymptotic single-walk trapping
+    rates under `L_0 >= 2` lookahead, and modeling Weierstrass curve coordinates
+    beyond the abstract prime-order group `(ZMod r, +)` are outside scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "QuotientRhoMixing.quotient_operator_identities"
+      file: "QuotientRhoMixing/M1_QuotientSpectral.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "QuotientRhoMixing.universal_section_quotient_contraction"
+      file: "QuotientRhoMixing/M1_QuotientSpectral.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "QuotientRhoMixing.quotient_mixing_and_stationary_chi2"
+      file: "QuotientRhoMixing/M1_QuotientSpectral.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "QuotientRhoMixing.min_rep_continuum_ramp_and_zero_indegree"
+      file: "QuotientRhoMixing/M2_BiasAndObstructions.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "QuotientRhoMixing.obstruction_fruitless_cycles_and_m3_trap"
+      file: "QuotientRhoMixing/M2_BiasAndObstructions.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "QuotientRhoMixing.gf2_poly_twise_indep_and_qtrail_equiv"
+      file: "QuotientRhoMixing/M3_BoundedIndepAndTrails.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "QuotientRhoMixing.trail_survival_truncation_and_bonferroni"
+      file: "QuotientRhoMixing/M3_BoundedIndepAndTrails.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "QuotientRhoMixing.standard_model_multitrail_quotient_rho"
+      file: "QuotientRhoMixing/M4_StandardModelCollision.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "QuotientRhoMixing.standard_model_dp_quotient_rho"
+      file: "QuotientRhoMixing/M4_StandardModelCollision.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "manual"
+      tool_setup: >-
+        Author-led problem formulation, literature synthesis (Pollard 1978,
+        Hoeffding 1963, Wegman-Carter 1981, Alon-Roichman 1994,
+        Wiener-Zuccherato 1998, van Oorschot-Wiener 1999,
+        Gallant-Lambert-Vanstone 2000, Bos-Kleinjung-Lenstra 2010,
+        Kim-Montenegro-Peres-Tetali 2010), four-milestone decomposition
+        (M1–M4), frozen `Challenge.lean` theorem specification, independent
+        mathematical probing and adversarial audit review, verification-pipeline
+        design, and final editorial and technical review of all declarations
+        and documentation.
+    - method: "agent"
+      models:
+        - "gemini-4-neon-xhigh"
+        - "claude-opus"
+      framework: "Antigravity CLI / Claude Code CLI"
+      tool_setup: >-
+        Author-directed Lean 4.35.0 + Mathlib proof drafting, tactic
+        engineering, independent cross-model mathematical audit and edge-case
+        refinement (closing the `k = Theta(m ln r)` Hilbert-Schmidt tightening,
+        `B`-truncation coalescence control, and `GF(2^s)` standard-model
+        derandomization), and mechanical verification via `lake build --wfail`,
+        `#print axioms`, and paranoid multi-kernel Comparator.
+      cost:
+        wall_time: "~3 hours across four formalization milestones (M1–M4), cross-model audit, verification, and packaging"
+        hardware: "6-core / 12-thread Intel Xeon W-2135 Ubuntu workstation (128 GB RAM, CPU-only)"
+      prompting_notes: >-
+        Developed under author direction against a frozen nine-theorem
+        `Challenge.lean` specification following a two-round pre-formalization
+        mathematical audit, with milestone-by-milestone mechanical verification,
+        zero `sorry` and zero `native_decide`, and cross-model review of all
+        theorem statements, scope caveats, and documentation.
+  notes: >-
+    All nine compared declarations (publicly exposed by `Solution.lean`)
+    compile without placeholders or `native_decide` under Lean 4.35.0
+    (`lake build --wfail` with 0 errors and 0 warnings across all 22 Lean
+    modules) and depend strictly on `[propext, Classical.choice, Quot.sound]`.
+    Local paranoid multi-kernel Comparator (`lake comparator --config
+    comparator.json --paranoid --inadvisably-no-sandbox`) verified all nine
+    theorems across all six kernels (`Lean paranoid`, `lean4lean`, `nanoda`,
+    `con-leche`, `con-ron`, `Lean default`: `Your solution is okay!`),
+    separate from Palomar Registry's recorded sandboxed verification. To
+    preserve `Challenge.lean` byte-for-byte while respecting proof irrelevance
+    for Lean 4.35's module-scoped `_private.<Module>.0.*` `omega` helpers,
+    `comparator.json` also lists the four compiler-generated `Prop` bound
+    obligations (`markovTrailProb._proof_2`, `markovTrailProb._proof_4`,
+    `obstruction_fruitless_cycles_and_m3_trap._proof_4`,
+    `obstruction_fruitless_cycles_and_m3_trap._proof_6`) so their statements,
+    axioms, and proofs are verified by all six kernels without mutating
+    `Challenge.lean`.
+
+fidelity:
+  divergences: >-
+    (1) All theorems work directly on the prime-order cyclic group model
+    `(ZMod r, +)` with `[Fact (Nat.Prime r)]` and automorphism subgroup
+    `Lambda <= (ZMod r)*` of order `m >= 2`; geometric Weierstrass curve
+    coordinates and group-order identities `|E(F_p)| = r` are abstracted into
+    the prime-order cyclic group `ZMod r`.
+    (2) Theorem 4 proves the continuum `min`-rep 2-step ramp law (`TV =
+    |2p - 1|/4`, `kappa = 1 + (2p - 1)^2/3`) directly for the limiting
+    Lebesgue integral operator `contKp` on `[0, 1]`, paired with the exact
+    finite-`r` column sum and zero-in-degree law at `[0]`; finite-`r`
+    convergence rates of discrete `min`-rep to `contKp` are outside scope.
+    (3) Theorems 8 and 9 instantiate the Bonferroni double-intersection bound
+    at `j_1 = 2, j_2 = 2` inside `rho_low` and `rho_dp`, and prove finite-`r`
+    Paley-Zygmund collision lower bounds under the explicit degree-`(t - 1)`
+    polynomial hash `polyHash` over any finite field `F` with injective
+    `iota : Orb r Lambda -> F` and balanced `phi : F -> Fin k` (whose explicit
+    `GF(2^s)` existence for `k = 2^b` and `|Orb r Lambda| <= 2^s` is certified
+    by Theorem 6).
+    (4) While Theorem 8 establishes the sharp asymptotic regime
+    `k = Theta(m ln r)` and optimal `O(sqrt(r/m))` total group operations
+    (walk steps plus Shamir-trick trail starts, zero extra log factor), the
+    explicit finite-`r` constant in `k = Theta(m ln r)` is large
+    (`k / (m ln r) ~ 296-527` at `gamma_0 = 1/6`), making the explicit lower
+    bound non-vacuous at large/cryptographic scales (`r >= 10^9`, reaching
+    `> 0.87` basic and `> 0.45` DP at `r ~ 2^256, m = 6`) rather than tuned for
+    small `r`; furthermore, Horner evaluation of the degree-`O(log r)`
+    polynomial hash over `GF(2^s)` incurs an `O(log r)` per-step finite-field
+    arithmetic overhead alongside the `O(sqrt(r/m))` group-operation count.
+    (5) Zero-seed fixed public hashes (e.g., `h(u) = rep(u) mod k`),
+    constant-`k = O(1)` quotient expansion, and non-asymptotic single-walk
+    trapping rates under `L_0 >= 2` lookahead remain open problems/conjectures
+    outside the formal suite.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    Verified locally under Lean 4.35.0 with `lake build --wfail` (0 errors,
+    0 warnings across all 22 modules: 20 `QuotientRhoMixing` modules plus
+    `Challenge` and `Solution`), `#print axioms` on all nine compared
+    declarations (strictly `[propext, Classical.choice, Quot.sound]`), v0.4
+    JSON Schema and cross-field validation, and local paranoid multi-kernel
+    Comparator (`lake comparator --config comparator.json --paranoid
+    --inadvisably-no-sandbox`) across all six kernels (`Lean paranoid`,
+    `lean4lean`, `nanoda`, `con-leche`, `con-ron`, `Lean default`: `Your
+    solution is okay!`) covering all nine theorems plus the four
+    compiler-generated `by omega` `Prop` bound obligations from unchanged
+    `Challenge.lean` (separate from Palomar Registry's recorded sandboxed
+    verification).
+
+alignment:
+  namespace: "QuotientRhoMixing"
+  solution_module: "Solution"
+  statements:
+    - source: "Original Theorem 1 (M1: Exact Quotient Operator Factorization, Column-Sum Defect Identity, and Stationary-Free Power Identity Q0 * P^t = (Q0 * P * Q0)^t)"
+      lean: "QuotientRhoMixing.quotient_operator_identities"
+      module: "QuotientRhoMixing.M1_QuotientSpectral"
+      status: "proved"
+    - source: "Original Theorem 2 (M1: Universal Arbitrary-Section sqrt(m) * lambda_Cay(R) Contraction, Spectral Gap, Unique Stationarity, and M2 Doubling Extension)"
+      lean: "QuotientRhoMixing.universal_section_quotient_contraction"
+      module: "QuotientRhoMixing.M1_QuotientSpectral"
+      status: "proved"
+    - source: "Original Theorem 3 (M1: Worst-Case TV/Entrywise Mixing, Stationary chi^2 Control, and Uniform-in-t L^2(mu_orb) Defect Control / Lemma 4.1)"
+      lean: "QuotientRhoMixing.quotient_mixing_and_stationary_chi2"
+      module: "QuotientRhoMixing.M1_QuotientSpectral"
+      status: "proved"
+    - source: "Original Theorem 4 (M2: Exact Continuum min-rep 2-Step Ramp Law [TV = |2p - 1|/4, kappa = 1 + (2p - 1)^2/3] and Finite-r Zero-In-Degree Law at [0])"
+      lean: "QuotientRhoMixing.min_rep_continuum_ramp_and_zero_indegree"
+      module: "QuotientRhoMixing.M2_BiasAndObstructions"
+      status: "proved"
+    - source: "Original Theorem 5 (M2: Universal Fruitless 2l-Cycles, M3 Symmetrized-Pool Lumpability & m-fold/m^2-fold Traps, and Memoryless Single-Walk Survival Ceilings)"
+      lean: "QuotientRhoMixing.obstruction_fruitless_cycles_and_m3_trap"
+      module: "QuotientRhoMixing.M2_BiasAndObstructions"
+      status: "proved"
+    - source: "Original Theorem 6 (M3: Explicit GF(2^s) t-Wise Independent Polynomial Hash and Exact q-Trail Trajectory Law Equivalence to Random Oracle / Lemma 4.5)"
+      lean: "QuotientRhoMixing.gf2_poly_twise_indep_and_qtrail_equiv"
+      module: "QuotientRhoMixing.M3_BoundedIndepAndTrails"
+      status: "proved"
+    - source: "Original Theorem 7 (M3: Hilbert-Schmidt Trace Bound ||T||_HS^2 <= alpha_r * r / k - 1, Self-Collision Lemma 4.2, B-Truncation Lemma 4.3, and Bonferroni Lemma 4.4)"
+      lean: "QuotientRhoMixing.trail_survival_truncation_and_bonferroni"
+      module: "QuotientRhoMixing.M3_BoundedIndepAndTrails"
+      status: "proved"
+    - source: "Original Theorem 8 (M4: Standard-Model Multi-Trail Quotient Pollard-Rho Paley-Zygmund Collision Bound [Zero ROM], Hoeffding-Without-Replacement k = Theta(m ln r), and Exact 1 - 1/r Recovery)"
+      lean: "QuotientRhoMixing.standard_model_multitrail_quotient_rho"
+      module: "QuotientRhoMixing.M4_StandardModelCollision"
+      status: "proved"
+    - source: "Original Theorem 9 (M4: Standard-Model Distinguished-Point Quotient Pollard-Rho with 2-Wise Independent Affine DP Predicate, Exact Expected Storage, and Exact 1 - 1/r Recovery)"
+      lean: "QuotientRhoMixing.standard_model_dp_quotient_rho"
+      module: "QuotientRhoMixing.M4_StandardModelCollision"
+      status: "proved"

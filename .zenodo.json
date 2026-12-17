@@ -1,0 +1,27 @@
+{
+  "title": "Quotient-Native Non-Reversible Pollard-Rho Mixing and Standard-Model Optimal Collision Bounds (Lean 4 Formalization)",
+  "description": "Complete, sorry-free Lean 4 (v4.35.0 + Mathlib) formalization proving nine original theorems across four milestones (M1-M4) establishing quotient-native non-reversible Markov mixing, stationary bias and fruitless-cycle obstructions, and the first standard-model (zero Random Oracle Model) optimal O(sqrt(r/m)) group-operation collision and discrete-logarithm recovery bounds for automorphism-quotient Pollard-rho on (Z/rZ)/Lambda: (1) exact quotient operator factorization, column-sum defect identity, and stationary-free power identity Q0 * P^t = (Q0 * P * Q0)^t for every orbit section rep; (2) universal arbitrary-section sqrt(m) * lambda_Cay(R) L^2(mu_orb) contraction, spectral gap, unique stationary distribution pi, and M2 doubling-branch extension; (3) worst-case TV and entrywise mixing, stationary chi-squared control, and uniform-in-t L^2(mu_orb) defect control eliminating burn-in; (4) exact continuum min-rep 2-step stationary ramp law (TV = |2p - 1|/4, kappa = 1 + (2p - 1)^2/3) and finite-r zero-in-degree law at [0]; (5) universal fruitless 2l-cycles, exact M3 symmetrized-pool lumpability paired with m-fold 2-cycle and m^2-fold 4-cycle traps, and memoryless single-walk survival ceilings; (6) explicit GF(2^s) t-wise independent polynomial hash and exact q-trail law equivalence to a random oracle for q*(L - 1) <= t; (7) Hilbert-Schmidt trace bound, trail self-collision bound, B-truncation heavy-set bound, and Bonferroni double-intersection bound; (8) standard-model multi-trail quotient Pollard-rho Paley-Zygmund collision bound with explicit O(log^2 r)-bit seed, Hoeffding-without-replacement k = Theta(m ln r) concentration, and exact 1 - 1/r discrete-log recovery; and (9) standard-model distinguished-point quotient Pollard-rho with 2-wise independent affine DP predicate, exact expected storage, and exact 1 - 1/r recovery.",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Kumar, Saurabh",
+      "orcid": "0009-0004-7944-3492"
+    }
+  ],
+  "keywords": [
+    "Pollard Rho Algorithm",
+    "Elliptic Curve Discrete Logarithm Problem",
+    "Automorphism Quotient",
+    "Non-Reversible Markov Chains",
+    "Standard Model",
+    "Bounded Independence",
+    "Polynomial Hashing",
+    "Distinguished Points",
+    "Fruitless Cycles",
+    "Spectral Gap",
+    "Lean 4",
+    "Formal Verification",
+    "Mathlib"
+  ]
+}
