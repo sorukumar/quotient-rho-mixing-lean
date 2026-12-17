@@ -1,0 +1,26 @@
+name = "quotient_rho_mixing"
+defaultTargets = ["Challenge", "Solution", "QuotientRhoMixing"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "QuotientRhoMixing"
+globs = ["QuotientRhoMixing.+"]
+
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge"]
+[lean_lib.leanOptions]
+warn.sorry = false
+
+[[lean_lib]]
+name = "Solution"
+globs = ["Solution"]
