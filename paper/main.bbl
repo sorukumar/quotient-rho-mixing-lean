@@ -1,0 +1,59 @@
+\begin{thebibliography}{KMPT10}
+
+\bibitem[AR94]{AlonRoichman1994}
+Noga Alon and Yuval Roichman.
+\newblock Random {C}ayley graphs and expanders.
+\newblock {\em Random Structures \& Algorithms}, 5(2):271--284, 1994.
+
+\bibitem[BKL10]{BosKleinjungLenstra2010}
+Joppe~W. Bos, Thorsten Kleinjung, and Arjen~K. Lenstra.
+\newblock On the use of the negation map in the {P}ollard rho method.
+\newblock In {\em Algorithmic Number Theory Symposium (ANTS-IX 2010)}, volume
+  6197 of {\em Lecture Notes in Computer Science}, pages 66--82. Springer,
+  2010.
+
+\bibitem[CDG87]{ChungDiaconisGraham1987}
+F.~R.~K. Chung, Persi Diaconis, and R.~L. Graham.
+\newblock Random walks arising in random number generation.
+\newblock {\em The Annals of Probability}, 15(3):1148--1165, 1987.
+
+\bibitem[GLV00]{GallantLambertVanstone2000}
+Robert~P. Gallant, Robert~J. Lambert, and Scott~A. Vanstone.
+\newblock Improving the parallelized {P}ollard lambda search on anomalous
+  binary curves.
+\newblock {\em Mathematics of Computation}, 69(232):1699--1705, 2000.
+
+\bibitem[Hoe63]{Hoeffding1963}
+Wassily Hoeffding.
+\newblock Probability inequalities for sums of bounded random variables.
+\newblock {\em Journal of the American Statistical Association},
+  58(301):13--30, 1963.
+
+\bibitem[KMPT10]{KMPT2010}
+Jeong~Han Kim, Ravi Montenegro, Yuval Peres, and Prasad Tetali.
+\newblock A birthday paradox for {M}arkov chains with an optimal bound for
+  collision in the {P}ollard {R}ho algorithm for discrete logarithm.
+\newblock {\em The Annals of Applied Probability}, 20(2):495--521, 2010.
+
+\bibitem[Pol78]{Pollard1978}
+John~M. Pollard.
+\newblock Monte {C}arlo methods for index computation ($\bmod\, p$).
+\newblock {\em Mathematics of Computation}, 32(143):918--924, 1978.
+
+\bibitem[vOW99]{vanOorschotWiener1999}
+Paul~C. van Oorschot and Michael~J. Wiener.
+\newblock Parallel collision search with cryptanalytic applications.
+\newblock {\em Journal of Cryptology}, 12(1):1--28, 1999.
+
+\bibitem[WC81]{WegmanCarter1981}
+Mark~N. Wegman and J.~Lawrence Carter.
+\newblock New hash functions and their use in authentication and set equality.
+\newblock {\em Journal of Computer and System Sciences}, 22(3):265--279, 1981.
+
+\bibitem[WZ99]{WienerZuccherato1999}
+Michael~J. Wiener and Robert~J. Zuccherato.
+\newblock Faster attacks on elliptic curve cryptosystems.
+\newblock In {\em Selected Areas in Cryptography (SAC 1998)}, volume 1556 of
+  {\em Lecture Notes in Computer Science}, pages 190--200. Springer, 1999.
+
+\end{thebibliography}

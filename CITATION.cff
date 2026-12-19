@@ -14,7 +14,7 @@ license: Apache-2.0
 abstract: >-
   Complete, sorry-free Lean 4 (v4.35.0 + Mathlib) formalization proving nine original theorems
   across four milestones (M1-M4) establishing quotient-native non-reversible Markov mixing,
-  stationary bias and fruitless-cycle obstructions, and the first standard-model (zero Random
+  stationary bias and fruitless-cycle obstructions, and standard-model (zero Random
   Oracle Model) optimal O(sqrt(r/m)) group-operation collision and discrete-logarithm recovery
   bounds for automorphism-quotient Pollard-rho on (Z/rZ)/Lambda:
   (1) exact quotient operator factorization, column-sum defect identity, and stationary-free

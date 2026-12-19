@@ -1,0 +1,548 @@
+\documentclass[11pt,letterpaper]{article}
+
+\newif\ifanonymous
+\anonymousfalse
+\ifdefined\ANONYMOUSMODE\anonymoustrue\fi
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!65!black]{hyperref}
+\usepackage[nameinlink,capitalize]{cleveref}
+\ifanonymous\else
+  \usepackage{orcidlink}
+\fi
+
+\ifanonymous
+  \hypersetup{
+    pdftitle={Quotient-Native Non-Reversible Pollard-Rho Mixing and Standard-Model Optimal Collision Bounds},
+    pdfauthor={Anonymous Author(s)}
+  }
+\else
+  \hypersetup{
+    pdftitle={Quotient-Native Non-Reversible Pollard-Rho Mixing and Standard-Model Optimal Collision Bounds},
+    pdfauthor={Saurabh Kumar}
+  }
+\fi
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\leanref}[1]{{\ttfamily\small\nolinkurl{#1}}}
+\newcommand{\leanmod}[1]{{\ttfamily\small\nolinkurl{#1}}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Zr}{\Z/r\Z}
+\newcommand{\muorb}{\mu_{\mathrm{orb}}}
+\newcommand{\lCay}{\lambda_{\mathrm{Cay}}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\E}{\mathbb{E}}
+
+\title{Quotient-Native Non-Reversible \texorpdfstring{Pollard-$\rho$}{Pollard-Rho} Mixing\\and Standard-Model Optimal Collision Bounds}
+
+\ifanonymous
+  \author{Anonymous Author(s)}
+\else
+  \author{%
+    Saurabh Kumar\,\orcidlink{0009-0004-7944-3492}\\
+    \small Bitcoin Data Labs\\
+    \small \texttt{sorukumar@bitcoindatalabs.org}
+  }
+\fi
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Discrete logarithm search on deployed elliptic curves with automorphisms (\texttt{secp256k1}, \texttt{BLS12-381}, \texttt{BN254}, \texttt{Curve25519}, \texttt{Pallas}, \texttt{Vesta}) runs Pollard-$\rho$ on the orbit quotient $S = (\Z/r\Z)/\Lambda$ ($|\Lambda| = m \in \{2, 4, 6\}$) via a section $\mathrm{rep} : S \to \Z/r\Z$ and a $k$-adding walk $u \mapsto [\mathrm{rep}(u) + R_{h(u)}]$. Unlike plain Pollard-$\rho$ on $\Z/r\Z$, the quotient Markov kernel $P$ is non-reversible and non-doubly-stochastic, its stationary law $\pi \neq \mu_{\mathrm{orb}}$ can vanish at $[0]$, and deterministic walks hit universal fruitless short cycles.
+
+We prove nine machine-checked theorems in Lean~4 (\texttt{v4.35.0} + Mathlib, zero \texttt{sorry}, standard axioms only) directly on $(\Z/r\Z)/\Lambda$ with zero Random Oracle Model assumptions. First, we establish an exact operator factorization and a universal arbitrary-section $L^2(\mu_{\mathrm{orb}})$ contraction $\|(Q_0 P Q_0)f\| \le \sqrt{m}\,\lambda_{\mathrm{Cay}}(R)\|f\|$, yielding mixing, stationary $\chi^2$ control, and uniform-in-$t$ defect bounds eliminating burn-in. Second, we prove a continuum $\min$-rep 2-step ramp law ($\mathrm{TV} = |2p-1|/4$, $\kappa = 1+(2p-1)^2/3$), a finite-$r$ zero-in-degree law at $[0]$, universal fruitless $2\ell$-cycles, $\Lambda$-symmetrized pool traps, and single-walk survival ceilings. Third, using an explicit $\F_{2^s}$ $O(\log r)$-wise independent polynomial hash ($O(\log^2 r)$-bit seed), Hilbert--Schmidt trace bounds, $B$-truncation, and Bonferroni double-intersection control, we obtain explicit finite-$r$ multi-trail and distinguished-point Paley--Zygmund collision bounds with $O(\sqrt{r/m})$ group operations, $k = \Theta(m \ln r)$ addend concentration, and exact $1 - 1/r$ discrete-log recovery.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Pollard-$\rho$ algorithm, elliptic-curve discrete logarithm problem, automorphism quotient, non-reversible Markov chains, standard model, $t$-wise independence, distinguished points, Lean~4, formal verification.\\
+\textbf{MSC 2020:} 94A60, 60J10, 68V20, 11Y16, 60C05.
+
+\section{Introduction}
+\label{sec:intro}
+
+The concrete classical security of deployed prime-order elliptic-curve cryptosystems relies on the hardness of the elliptic-curve discrete logarithm problem (ECDLP). In practice, state-of-the-art classical attacks exploit efficiently computable curve automorphisms---negation ($m = 2$) on every Weierstrass curve, or complex-multiplication endomorphisms on $j = 0$ and $j = 1728$ curves such as \texttt{secp256k1}, \texttt{BLS12-381}, \texttt{BN254}, \texttt{Pallas}, and \texttt{Vesta} ($m = 6$, or $m = 4$)---by running Pollard's $\rho$-method \cite{Pollard1978} on the quotient space $S = (\Zr)/\Lambda$ of automorphism orbits \cite{WienerZuccherato1999,GallantLambertVanstone2000}, where $\Lambda \le (\Zr)^\times$ has order $m \ge 2$ and $N := |S| = 1 + (r - 1)/m$.
+
+At each step of a $k$-adding quotient walk, a canonicalizer (section) $\mathrm{rep} : S \to \Zr$ selects a representative $\mathrm{rep}(u) \in u$, a partition function $h : S \to \{0, \dots, k - 1\}$ selects an addend $R_{h(u)} \in \Zr$, and the walk advances to
+\begin{equation}
+  \label{eq:walk-step}
+  u_{t+1} = \big[\mathrm{rep}(u_t) + R_{h(u_t)}\big] \in S.
+\end{equation}
+Because $\mathrm{rep}(u)$ breaks $\Lambda$-symmetry before addition, the associated quotient Markov kernel $P(u, v) := k^{-1}\#\{j : [\mathrm{rep}(u) + R_j] = v\}$ differs fundamentally from the Cayley walk on $\Zr$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $P$ is in general \emph{non-reversible}, \emph{non-doubly-stochastic}, and \emph{non-Cayley}; its stationary distribution $\pi$ depends on the choice of section $\mathrm{rep}$ and differs from the orbit-size measure $\muorb(u) = |u|/r$.
+  \item Under standard canonicalized addends ($R_j \in \mathrm{range}(\mathrm{rep}) \setminus \{0\}$) and even $m \ge 2$, the identity orbit $[0]$ has zero in-degree ($P(u, [0]) = 0$ for all $u$), forcing $\pi([0]) = 0$ and invalidating spectral tools that divide by $\pi_{\min}$.
+  \item Any single deterministic memoryless walk on an even-order quotient collapses rapidly into universal fruitless $2\ell$-cycles \cite{WienerZuccherato1999,BosKleinjungLenstra2010}, and symmetrizing the addend pool under $\Lambda$ to restore reversibility paradoxically amplifies $2$- and $4$-cycle traps by factors of $m$ and $m^2$.
+  \item Even on plain $\Zr$ without a quotient, existing optimal collision proofs---van Oorschot--Wiener \cite{vanOorschotWiener1999} for parallel distinguished-point search and Kim--Montenegro--Peres--Tetali (KMPT) \cite{KMPT2010} for a single length-$\sqrt{r}$ walk---assume the Random Oracle Model (ROM). Derandomizing a single length-$\sqrt{N}$ walk directly would require $\Theta(\sqrt{N})$-wise independence (an exponential seed).
+\end{enumerate}
+
+\paragraph{Contributions.}
+We develop a quotient-native spectral and multi-trail collision theory that addresses all four issues simultaneously in the \emph{standard model} (zero ROM assumptions), with every theorem completely formalized and machine-checked in Lean~4 (\texttt{v4.35.0} + Mathlib) under standard axioms only:
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Quotient-native non-reversible spectral theory (\Cref{thm:op-identities,thm:contraction,thm:mixing}):} We factor $P$ through orbit symmetrization, section weighting, and the lifted Cayley operator on $\Zr$, prove the stationary-free power identity $Q_0 P^t = (Q_0 P Q_0)^t$, and establish the universal arbitrary-section $L^2(\muorb)$ contraction $\|(Q_0 P Q_0)f\|_{L^2(\muorb)} \le \gamma \|f\|_{L^2(\muorb)}$ with $\gamma = \sqrt{m}\,\lCay(R)$ independent of $\mathrm{rep}$ (plus the M2 doubling-branch mixture). Whenever $\gamma < 1$, we obtain unique stationarity, worst-case total-variation and entrywise mixing, stationary $\chi^2$ control $\sqrt{\chi^2} \le \varepsilon := \sqrt{1 - 1/m}\,\gamma / (1 - \gamma)$, and uniform-in-$t$ $L^2(\muorb)$ defect control $\|\nu_t / \muorb - 1\|_{L^2(\muorb)} \le \varepsilon$ from $t = 0$ onward, eliminating burn-in.
+  \item \textbf{Stationary bias and obstruction theory (\Cref{thm:ramp,thm:obstructions}):} We prove an exact 2-step continuum $\min$-rep ramp law ($\TV = |2p - 1|/4$, collision factor $\kappa = 1 + (2p - 1)^2/3$) and the finite-$r$ zero-in-degree law at $[0]$. For even $m \ge 2$, we prove universal fruitless $2\ell$-cycle algebraic identities for all $\ell \ge 1$, characterize exact $\Lambda$-symmetrized pool lumpability/reversibility paired with $m$-fold 2-cycle and $m^2$-fold 4-cycle traps, and establish explicit memoryless single-walk survival ceilings.
+  \item \textbf{Bounded independence and trail concentration (\Cref{thm:polyhash,thm:concentration}):} Combining an explicit $\F_{2^s}$ balanced-projection embedding with the classical Wegman--Carter \cite{WegmanCarter1981} degree-$(t - 1)$ polynomial $t$-wise independence stepping-stone, we prove exact $q$-trail trajectory-law equivalence to a full random oracle for every $q$-tuple of length-$L$ trails (including coalescing trajectories) whenever $q(L - 1) \le t$. For the Markov law, we prove a Hilbert--Schmidt trace bound $\|T\|_{\mathrm{HS}}^2 \le \alpha_r r / k - 1$ (keeping $1/k$ in front of $\gamma^{s-2}$ for all $s \ge 2$), finite-$r$ trail self-collision control $\eta_{\mathrm{ub}}(L) = O(mL/k + L^2 m/r)$, a heavy-set $B$-truncation bound avoiding $\|\pi\|_\infty$, and a Bonferroni double-intersection bound.
+  \item \textbf{Standard-model multi-trail and distinguished-point collision bounds (\Cref{thm:basic-rho,thm:dp-rho}):} By launching $M = \Theta(\sqrt{r/m}/\ln r)$ short trails of length $L = \Theta(\ln r)$ under a single polynomial hash seed of size $O(\log^2 r)$ bits ($t = 4(L - 1)$ basic, $t = 4(2L - 1)$ DP), second-moment terms query at most $t$ states, reproducing the exact oracle covariance including coalescence. Applying $B$-truncated light-set coupling and Paley--Zygmund yields explicit finite-$r$ collision lower bounds achieving optimal $O(\sqrt{r/m})$ total group operations (including Shamir-trick trail initializations) with zero extra logarithmic factor. Using Hoeffding's \cite{Hoeffding1963} Theorem~4 convexity reduction internally, we certify $\gamma < \gamma_0$ with probability $\ge 1 - 1/r$ at $k = \Theta(m \ln r)$. Every distinct-trail collision (including DP-detected collisions under a 2-wise independent affine predicate) recovers the secret discrete logarithm $d$ with exact probability $1 - 1/r$.
+\end{itemize}
+
+\section{Comparison with Prior Art}
+\label{sec:prior-art}
+
+\Cref{tab:prior-art} summarizes how our nine theorems relate to prior analyses of Pollard-$\rho$ and random Cayley walks.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+  \begin{tabular}{@{}L{2.65cm}L{1.75cm}L{1.9cm}L{2.15cm}L{2.1cm}L{2.45cm}L{1.35cm}@{}}
+    \toprule
+    \textbf{Work} & \textbf{State Space} & \textbf{Hash Model} & \textbf{Walk / Kernel} & \textbf{Addends $k$} & \textbf{Group Ops} & \textbf{Check} \\
+    \midrule
+    Pollard \cite{Pollard1978} & $\Zr$ & Heuristic & Single $k$-adding & Fixed ($k=3$) & $O(\sqrt{r})$ (heur.) & Paper \\
+    Alon--Roichman \cite{AlonRoichman1994} & Finite group $G$ & N/A & Random Cayley & $O(\log |G|)$ & Spectral gap only & Paper \\
+    Wiener--Zuccherato \cite{WienerZuccherato1999}; GLV \cite{GallantLambertVanstone2000} & $(\Zr)/\Lambda$ & Heuristic / ROM & Single / parallel quotient walk & Small fixed & $O(\sqrt{r/m})$ (heur.) & Paper \\
+    van Oorschot--Wiener \cite{vanOorschotWiener1999} & Abstract set of size $N$ & Full ROM (i.i.d.\ unif.) & Parallel DP trails & N/A (idealized) & $O(\sqrt{N})$ & Paper \\
+    Bos--Kleinjung--Lenstra \cite{BosKleinjungLenstra2010} & $(\Zr)/\{\pm 1\}$ & Heuristic & Negation walk + lookahead & Small fixed & Empirical cycle study & Paper \\
+    KMPT \cite{KMPT2010} & Plain $\Zr$ ($m = 1$) & Full ROM & Single $k$-adding walk & $k \ge 3$ ($O(\log r)$ opt.) & $O(\sqrt{r})$ (with $O(\log r)$ factor at fixed $k$) & Paper \\
+    \textbf{This work} (Thms.~\ref{thm:op-identities}--\ref{thm:dp-rho}) & $(\Zr)/\Lambda$, arbitrary $\mathrm{rep}$, $m \ge 2$ & \textbf{Standard model} ($O(\log^2 r)$-bit $\F_{2^s}$ poly + 2-wise DP) & Actual non-reversible $k$-adding quotient kernel $P$ & $k = \Theta(m \ln r)$ (large explicit const.) & \textbf{Optimal $O(\sqrt{r/m})$} (+ $O(\log r)$ field ops/step) & \textbf{Lean~4} (zero \texttt{sorry}) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Comparison with prior analyses of Pollard-$\rho$ and Cayley expansion. Our work removes both the i.i.d.\ uniform transition abstraction of \cite{vanOorschotWiener1999} and the Random Oracle Model of \cite{KMPT2010}, handling arbitrary non-reversible quotient sections $\mathrm{rep}$ directly in $L^2(\muorb)$ with explicit finite-$r$ bounds.}
+  \label{tab:prior-art}
+\end{table}
+
+\section{Preliminaries and Notation}
+\label{sec:prelim}
+
+Throughout, $r$ is a prime number and $\Lambda \le (\Zr)^\times$ is a multiplicative subgroup of order $m = |\Lambda| \ge 2$ acting on $\Zr$ by multiplication $(g, x) \mapsto g x$.
+
+\begin{definition}[Orbit Quotient, Section, and Orbit-Size Measure]
+  Let $S := (\Zr)/\Lambda$ denote the quotient of $\Zr$ by $\Lambda$-orbits, with canonical projection $x \mapsto [x]$ (\leanref{orbMk}). Since $r$ is prime, $[0] = \{0\}$ has size $1$ and every nonzero orbit $[x]$ ($x \neq 0$) has size $m$, so $|S| = 1 + (r - 1)/m$.
+  A map $\mathrm{rep} : S \to \Zr$ is a \emph{section} (\leanref{isSection}) if $[\mathrm{rep}(u)] = u$ for all $u \in S$.
+  The \emph{orbit-size probability measure} $\muorb : S \to \R$ is
+  \[
+    \muorb(u) := \frac{\#\{x \in \Zr : [x] = u\}}{r} = \begin{cases} 1/r & \text{if } u = [0], \\ m/r & \text{if } u \neq [0]. \end{cases}
+  \]
+  We endow $\C^S$ with the weighted inner product $\langle f, g \rangle_{\muorb} := \sum_{u \in S} \muorb(u)\,\overline{f(u)}\,g(u)$ and norm $\|f\|_{L^2(\muorb)} := \big(\sum_{u \in S} \muorb(u)\,|f(u)|^2\big)^{1/2}$.
+\end{definition}
+
+\begin{definition}[Quotient Markov Kernel, Doubling Kernel, and Mean-Zero Projector]
+  Fix $k \ge 1$, a section $\mathrm{rep} : S \to \Zr$, and an addend tuple $R : \{0, \dots, k-1\} \to \Zr$.
+  The \emph{$k$-adding quotient transition matrix} $P \in \R^{S \times S}$ (\leanref{quotKernel}), the \emph{orbit-doubling matrix} $D \in \R^{S \times S}$ (\leanref{doubleKernel}), and the \emph{mean-zero projector} $Q_0 \in \R^{S \times S}$ (\leanref{Q0}) are defined by
+  \begin{gather*}
+    P(u, v) := \frac{\#\{j \in \mathrm{Fin}\,k : [\mathrm{rep}(u) + R_j] = v\}}{k}, \\
+    D(u, v) := \mathbf{1}_{\exists x,\,[x]=u \wedge [2x]=v}, \qquad
+    (Q_0)_{u, v} := \delta_{u, v} - \muorb(v).
+  \end{gather*}
+  A distribution $\pi : S \to \R$ is \emph{stationary} for $P$ (\leanref{isStationary}) if $\pi(u) \ge 0$, $\sum_u \pi(u) = 1$, and $\pi P = \pi$ (row-vector multiplication $(\pi P)(v) = \sum_u \pi(u) P(u, v)$). The \emph{column-sum defect} relative to $\muorb$ is
+  \[
+    \mathrm{colDefect}(v) := \frac{(\muorb P)(v)}{\muorb(v)} - 1.
+  \]
+\end{definition}
+
+\begin{definition}[Lifted Operators and Spectral Parameters]
+  On $\C^{\Zr}$, define the \emph{orbit symmetrization projector} $\Pi_\Lambda$ (\leanref{symProj}), the \emph{section weight} $W_{\mathrm{rep}}$ (\leanref{secWeight}), and the \emph{lifted Cayley operator} $C_R$ (\leanref{cayleyOp}) by
+  \begin{gather*}
+    (\Pi_\Lambda F)(x) := \frac{1}{m}\sum_{g \in \Lambda} F(gx), \qquad
+    (C_R F)(x) := \frac{1}{k}\sum_{j=0}^{k-1} F(x + R_j), \\[3pt]
+    W_{\mathrm{rep}}(x) := \begin{cases} |[x]| & \text{if } x \in \mathrm{range}(\mathrm{rep}), \\ 0 & \text{otherwise}. \end{cases}
+  \end{gather*}
+  For $a \in \Zr$, define $\chi_a(x) := \exp(2\pi i (ax \bmod r)/r)$ (\leanref{addChar}) and the Cayley character sum $\widehat{C}_R(a) := \frac{1}{k}\sum_{j=0}^{k-1}\chi_a(R_j)$ (\leanref{cayleyChar}), and set
+  \[
+    \lCay(R) := \max_{a \in \Zr \setminus \{0\}} |\widehat{C}_R(a)|, \qquad
+    \gamma := \sqrt{m}\,\lCay(R), \qquad
+    \varepsilon := \frac{\sqrt{1 - 1/m}\,\gamma}{1 - \gamma}.
+  \]
+\end{definition}
+
+\begin{definition}[Deterministic Quotient Trails, Polynomial Hashes, and Tracking]
+  Given a hash $h : S \to \mathrm{Fin}\,k$, define one deterministic step $\mathrm{rhoStep}(u) := [\mathrm{rep}(u) + R_{h(u)}]$ and the $t$-step orbit $\mathrm{rhoTrail}(h, x_0, t) := \mathrm{rhoStep}^t(x_0)$.
+  For a finite field $F$, an injection $\iota : S \hookrightarrow F$, and a map $\phi : F \to \mathrm{Fin}\,k$, call $\phi$ \emph{balanced} (\leanref{isBalanced}) if $\#\{z \in F : \phi(z) = y\}\cdot k = |F|$ for all $y \in \mathrm{Fin}\,k$. For $t \ge 1$ and $c \in F^t$, define the degree-$(t-1)$ polynomial hash (\leanref{polyHash}) and affine distinguished-point (DP) predicate (\leanref{affineDP}, for $A \subseteq F$ and $(a, b) \in F^2$) by
+  \[
+    \mathrm{polyHash}_{\iota,\phi,c}(u) := \phi\!\left(\sum_{j=0}^{t-1} c_j\,\iota(u)^j\right), \qquad
+    \mathrm{affineDP}_{\iota, A, (a,b)}(u) \iff a\,\iota(u) + b \in A.
+  \]
+  When addends take the ECDLP representation $R_j = c_j + d e_j$ for secret $d \in \Zr$, define the \emph{canonicalizing twist} $\mathrm{canTwist}(y) \in \Lambda$ choosing $g \in \Lambda$ with $gy = \mathrm{rep}([y])$. Starting from $(a_0, b_0)$ with $a_0 + d b_0 = x_0$, the recursively tracked pair $\mathrm{trackedAB}(a_0, b_0, t) = (a_t, b_t)$ applies $\mathrm{canTwist}$ at initialization and after each addition $(a_t + c_j, b_t + e_j)$ so $a_t + d b_t = \mathrm{rep}(\mathrm{rhoTrail}(h, [x_0], t))$. For two trail hits $(x_1, b_1, t_1)$ and $(x_2, b_2, t_2)$ with $a_i = x_i - d b_i$, $\mathrm{dlogRecovers}$ holds when $b_{t_2}^{(2)} \neq b_{t_1}^{(1)}$ and $(a_{t_1}^{(1)} - a_{t_2}^{(2)})(b_{t_2}^{(2)} - b_{t_1}^{(1)})^{-1} = d$.
+\end{definition}
+
+\begin{definition}[Markov Trail Law and Explicit Concentration Constants]
+  For $L \ge 1$ and $y : \mathrm{Fin}\,L \to S$, the Markov trail probability (\leanref{markovTrailProb}) and time-averaged density (\leanref{nuBar}) are
+  \[
+    \Prob_{\mathrm{MC}}(y) := \muorb(y_0)\prod_{t=0}^{L-2} P(y_t, y_{t+1}), \qquad
+    \bar{\nu}_L(u) := \frac{1}{L}\sum_{t=0}^{L-1} (\muorb P^t)(u).
+  \]
+  For $\alpha_r := 1 + (2m - 1)/r$, $\delta_{\mathrm{h}} \in (0, 1)$, and integers $j_1 \ge 2$, $j_2 \ge 1$, define the explicit closed-form bounds mirrored directly from \leanmod{Challenge.lean}:
+  \begin{align*}
+    \eta_{\mathrm{ub}}(r, m, k, L, \gamma, \varepsilon) &:={} \frac{(L-1)(m-1)}{k} + \frac{(L-1)(L-2)}{2}\!\left(\frac{m}{r} + \frac{\varepsilon m}{\sqrt{kr}}\right) \\
+      &\quad + \frac{(L-2)m}{k}\!\left(\frac{\alpha_r}{1-\gamma} + \frac{\varepsilon\sqrt{\alpha_r}}{1-\sqrt{\gamma}}\right),\\[3pt]
+    B(L, \varepsilon, \delta_{\mathrm{h}}) &:={} \begin{cases} 2 & \text{if } \varepsilon = 0,\\ 1 + u + \sqrt{u} & \text{if } \varepsilon \neq 0,\ u := L\varepsilon^2 / \delta_{\mathrm{h}}, \end{cases} \qquad
+    \eta_{\mathrm{h}}(L, \varepsilon, B) := \frac{L B \varepsilon^2}{(B - 1)^2},\\[3pt]
+    \delta_{\mathrm{same}}(r, m, k, L, j_1, \gamma, \varepsilon) &:={} \binom{j_1}{2}\frac{m}{k} + \frac{\gamma^{j_1+1}(j_1 - (j_1 - 1)\gamma)}{(1-\gamma)^2} \\
+      &\quad + \frac{2 A_{\max}\gamma}{1-\gamma} L\sqrt{\frac{m}{r}} + \frac{A_{\max}^2 m L^2}{4r},\\[3pt]
+    \delta_{\mathrm{rev}}(r, m, k, L, j_2, \gamma, \varepsilon) &:={} \frac{j_2^2 m}{k} + \frac{f_\varepsilon \gamma^{j_2+1}(2j_2 + 1 - (2j_2 - 1)\gamma)}{(1-\gamma)^2} \\
+      &\quad + \frac{2 f_\varepsilon\sqrt{1+\varepsilon^2}\,\gamma}{1-\gamma} L\sqrt{\frac{m}{r}} + \frac{(1+\varepsilon^2)m L^2}{4r},
+  \end{align*}
+  where $A_{\max} := \sqrt{1+\varepsilon^2} + \varepsilon\gamma$ and $f_\varepsilon := 1 + \varepsilon\sqrt{m/r}$. Finally, set
+  \begin{align*}
+    \mathcal{E}_{\mathrm{triple}}(r, m, L, M, B) &:= 2M(M-1)(M-2)\!\left(\frac{B m L^2}{r}\right)^{\!2}, \\
+    \mathcal{E}_{\mathrm{coal}}(r, m, L, M, B) &:= 3M(M-1)(M-2)(M-3)\!\left(\frac{B m L^2}{r}\right)^{\!3},
+  \end{align*}
+  and $\mathrm{pzLowerBound}(\mu, E_{\mathrm{cov}}) := \big(1 + \mu^{-1} + E_{\mathrm{cov}}\mu^{-2}\big)^{-1}$. For any finite type $\Omega$ and predicate $E$ on $\Omega$, $\Prob_{\Omega}[E]$ (\leanref{unifProb}) denotes $|\{x \in \Omega : E(x)\}| / |\Omega|$.
+\end{definition}
+
+\section{Quotient-Native Non-Reversible Spectral Theory}
+\label{sec:m1}
+
+\begin{theorem}[Quotient Operator Identities]
+  \label{thm:op-identities}
+  For every prime $r$, subgroup $\Lambda \le (\Zr)^\times$, arbitrary section $\mathrm{rep} : S \to \Zr$, integer $k \ge 1$, and addend tuple $R : \mathrm{Fin}\,k \to \Zr$:
+  \begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+    \item \emph{Exact operator factorization:} For every $f : S \to \C$ (lifted to $\tilde{f}(z) := f([z])$) and $x \in \Zr$,
+      \[
+        (P f)([x]) = \big(\Pi_\Lambda(W_{\mathrm{rep}}\cdot C_R \tilde{f})\big)(x).
+      \]
+    \item \emph{Exact column-sum defect:} For every $x \in \Zr$,
+      \[
+        \mathrm{colDefect}([x]) = \big(\Pi_\Lambda(C_{-R}(W_{\mathrm{rep}} - 1))\big)(x).
+      \]
+    \item \emph{Stationary-free power identity:} For every $t \ge 1$, $Q_0 P^t = (Q_0 P Q_0)^t$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  Verified as \leanref{quotient_operator_identities} via \leanmod{M1/Operators.lean} and \leanmod{M1/OrbL2.lean}.
+  For (1), because $\mathrm{rep}$ selects a unique element $\mathrm{rep}([x])$ in the orbit of $x$, summing $W_{\mathrm{rep}}(gx)\,(C_R\tilde{f})(gx)$ over $g \in \Lambda$ picks out only those $g \in \Lambda$ with $gx = \mathrm{rep}([x])$. The stabilizer of $\mathrm{rep}([x])$ has size $m / |[x]|$, which cancels the factor $|[x]|$ inside $W_{\mathrm{rep}}$ against the normalization $1/m$ in $\Pi_\Lambda$, leaving $(C_R\tilde{f})(\mathrm{rep}([x])) = (P f)([x])$.
+  For (2), expanding $(\muorb P)([x]) = \sum_{u \in S} \muorb(u) P(u, [x])$ via orbit cardinalities expresses $\sum_u |u|\,\#\{j : [\mathrm{rep}(u) + R_j] = [x]\}$ as a sum over $y \in \Zr$ weighted by $W_{\mathrm{rep}}(y)$; substituting $y = gx - R_j$ shows $(\muorb P)([x]) / \muorb([x]) = \Pi_\Lambda(C_{-R} W_{\mathrm{rep}})(x)$, and subtracting $1 = \Pi_\Lambda(C_{-R} 1)(x)$ yields (2).
+  For (3), since $P$ is row-stochastic ($P\mathbf{1} = \mathbf{1}$), the rank-one matrix $J := \mathbf{1}\muorb^\top$ satisfies $J P = \mathbf{1}(\muorb P)^\top$ while $P J = J$, giving $Q_0 P = Q_0 P Q_0$ because $Q_0 J = 0$. Induction on $t \ge 1$ yields $Q_0 P^t = (Q_0 P Q_0)^t$.
+\end{proof}
+
+\begin{theorem}[Universal Arbitrary-Section Contraction]
+  \label{thm:contraction}
+  Let $r$ be prime, $|\Lambda| = m \ge 2$, $\mathrm{rep} : S \to \Zr$ be any section, $k \ge 1$, and $R : \mathrm{Fin}\,k \to \Zr$. Write $T := Q_0 P Q_0$ and $\gamma = \sqrt{m}\,\lCay(R)$. Then:
+  \begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+    \item For every $f : S \to \C$, $\|T f\|_{L^2(\muorb)} \le \gamma\,\|f\|_{L^2(\muorb)}$.
+    \item If $\gamma < 1$, then every eigenvalue $\lambda \in \C$ of $P$ with a non-constant eigenvector $v \in \C^S$ satisfies $|\lambda| \le \gamma$, and $P$ admits a unique stationary distribution $\pi$ on $S$.
+    \item For every $p_d \in [0, 1]$, set $P_{\mathrm{M2}} := (1 - p_d)P + p_d D$ and $\gamma_{\mathrm{M2}} := (1 - p_d)\gamma + p_d$. Then for all $f : S \to \C$,
+      \[
+        \|(Q_0 P_{\mathrm{M2}} Q_0) f\|_{L^2(\muorb)} \le \gamma_{\mathrm{M2}}\,\|f\|_{L^2(\muorb)},
+      \]
+      and whenever $\gamma_{\mathrm{M2}} < 1$, every non-constant eigenvalue of $P_{\mathrm{M2}}$ satisfies $|\lambda| \le \gamma_{\mathrm{M2}}$ and $P_{\mathrm{M2}}$ has a unique stationary distribution.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  Verified as \leanref{universal_section_quotient_contraction} via \leanmod{M1/Fourier.lean}, \leanmod{M1/Operators.lean}, and \leanmod{M1/OrbL2.lean}.
+  The lift $f \mapsto \tilde{f}$ is an isometry from $L^2(S, \muorb)$ onto the $\Lambda$-invariant subspace of $L^2(\Zr, \mathrm{Unif})$. Since $Q_0$ is an orthogonal projection in $L^2(\muorb)$, $\|T f\|_{L^2(\muorb)} \le \|P(Q_0 f)\|_{L^2(\muorb)} = \|\Pi_\Lambda W_{\mathrm{rep}} C_R \widetilde{Q_0 f}\|_{L^2(\Zr)}$. On each orbit $u \in S$, Cauchy--Schwarz gives
+  \[
+    |\Pi_\Lambda(W_{\mathrm{rep}} g)(x)|^2 = |g(\mathrm{rep}(u))|^2 \le |u| \cdot \frac{1}{|u|}\sum_{y \in u} |g(y)|^2 \le m \cdot \frac{1}{|u|}\sum_{y \in u} |g(y)|^2,
+  \]
+  summing over orbits to $\|\Pi_\Lambda W_{\mathrm{rep}} g\|_{L^2(\Zr)} \le \sqrt{m}\,\|g\|_{L^2(\Zr)}$ uniformly for every section $\mathrm{rep}$. Because $\widetilde{Q_0 f}$ has zero mean on $\Zr$, discrete Fourier diagonalization and Parseval's identity on $\Zr$ (\leanmod{M1/Fourier.lean}) give $\|C_R \widetilde{Q_0 f}\|_{L^2(\Zr)} \le \lCay(R)\,\|Q_0 f\|_{L^2(\muorb)} \le \lCay(R)\,\|f\|_{L^2(\muorb)}$, proving (1).
+
+  For (2), if $P v = \lambda v$ with $v$ non-constant, then $Q_0 v \neq 0$ and $T(Q_0 v) = Q_0 P v = \lambda Q_0 v$, so $|\lambda| \le \gamma$. Existence and uniqueness of $\pi$ follow in \leanmod{M1/OrbL2.lean} by passing to the $\muorb$-weighted adjoint $T^*$ (which shares operator norm $\le \gamma < 1$): the Neumann series $h_\pi := \sum_{s=0}^\infty (T^*)^s\,\mathrm{colDefect}$ converges in $L^2(\muorb)$ and defines a fixed point $\pi(u) := \muorb(u)(1 + h_\pi(u))$ of $\pi P = \pi$; nonnegativity follows because any row of $P^t$ converges to $\pi$ as $t \to \infty$ via $\|T^t\| \le \gamma^t \to 0$, and uniqueness follows immediately from $(I - T^*)$ being injective.
+  For (3), multiplication by $2 \in (\Zr)^\times$ (since $r$ is odd when $m \ge 2$) induces a $\muorb$-preserving bijection on $S$, so $Q_0 D Q_0$ is unitary of norm $\le 1$; triangle inequality yields $\|(Q_0 P_{\mathrm{M2}} Q_0) f\| \le ((1 - p_d)\gamma + p_d)\|f\|$, and the same adjoint Neumann argument gives the spectral gap and unique stationarity.
+\end{proof}
+
+\begin{theorem}[Mixing, Stationary $\chi^2$, and Uniform-in-$t$ Defect Control]
+  \label{thm:mixing}
+  Under the hypotheses of \Cref{thm:contraction}, assume $\gamma < 1$ and let $\pi$ be the stationary distribution of $P$. Set $\chi^2 := \sum_{u \in S} \muorb(u)(\pi(u)/\muorb(u) - 1)^2$ and $\varepsilon = \sqrt{1 - 1/m}\,\gamma / (1 - \gamma)$. Then:
+  \begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+    \item \emph{Worst-case TV mixing:} For all $t \in \N$ and $u \in S$, $\frac{1}{2}\sum_{v \in S} |P^t(u, v) - \pi(v)| \le \sqrt{r}\,\gamma^t$.
+    \item \emph{Entrywise mixing:} For all $t \in \N$ and $u, v \in S$,
+      \[
+        |P^t(u, v) - \pi(v)| \le \left(\sqrt{\frac{\muorb(v)}{\muorb(u)}} + \sqrt{\muorb(v)\,\chi^2}\right)\gamma^t.
+      \]
+    \item \emph{Stationary $\chi^2$ and TV control:} $\sqrt{\chi^2} \le \varepsilon$ and $\frac{1}{2}\sum_{u \in S} |\pi(u) - \muorb(u)| \le \frac{1}{2}\sqrt{\chi^2}$.
+    \item \emph{Uniform-in-$t$ $L^2(\muorb)$ defect control (Lemma~4.1):} For every $t \in \N$, $\nu_t := \muorb P^t$ satisfies
+      \[
+        \left\|\frac{\nu_t}{\muorb} - 1\right\|_{L^2(\muorb)} = \left(\sum_{u \in S}\muorb(u)\left(\frac{\nu_t(u)}{\muorb(u)} - 1\right)^{\!2}\right)^{\!1/2} \le \varepsilon.
+      \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  Verified as \leanref{quotient_mixing_and_stationary_chi2} via \leanmod{M1/Operators.lean} and \leanmod{M1/OrbL2.lean}.
+  Let $h_t(u) := \nu_t(u)/\muorb(u) - 1$. Using the $\muorb$-adjoint $T^*$ of $T = Q_0 P Q_0$, induction on $t$ gives the telescoping representation $h_t = \sum_{s=0}^{t-1} (T^*)^s\,\mathrm{colDefect}$.
+  By \Cref{thm:op-identities}(2), $\mathrm{colDefect}$ lifts to $\Pi_\Lambda C_{-R}(W_{\mathrm{rep}} - 1)$. Because $\Pi_\Lambda$ is an orthogonal projection of norm $\le 1$ on $L^2(\Zr)$ and $W_{\mathrm{rep}} - 1$ has zero mean with
+  \[
+    \|W_{\mathrm{rep}} - 1\|_{L^2(\Zr)}^2 = \frac{1}{r}\sum_{u \in S}\big((|u|-1)^2 + (|u|-1)\big) = \frac{(r-1)(m-1)}{r} < m - 1,
+  \]
+  Parseval on $C_{-R}$ yields $\|\mathrm{colDefect}\|_{L^2(\muorb)} \le \lCay(R)\sqrt{m - 1} = \sqrt{1 - 1/m}\,\gamma$. Summing the geometric series $\|T^*\|^s \le \gamma^s$ immediately proves (4): $\|h_t\|_{L^2(\muorb)} \le \sum_{s=0}^{t-1}\gamma^s \|\mathrm{colDefect}\| \le \varepsilon$ uniformly for all $t \ge 0$.
+  Taking $t \to \infty$ (since $h_t \to \pi/\muorb - 1$) yields $\sqrt{\chi^2} \le \varepsilon$, and Cauchy--Schwarz gives $\TV(\pi, \muorb) \le \frac{1}{2}\sqrt{\chi^2}$, proving (3).
+  For (2), expressing $P^t(u, v) - \pi(v) = \langle T^t(\delta_v/\muorb(v)),\, \delta_u/\muorb(u) - \pi/\muorb\rangle_{\muorb}$ via $Q_0 P^t = T^t$ and applying Cauchy--Schwarz with $\|T^t\| \le \gamma^t$ yields the entrywise bound, and summing $|P^t(u, v) - \pi(v)|$ via Cauchy--Schwarz over $v$ (with $\muorb(u) \ge 1/r$) gives (1).
+\end{proof}
+
+\section{Stationary Bias and Quotient Obstructions}
+\label{sec:m2}
+
+\begin{theorem}[Continuum $\min$-Rep Ramp Law and Zero-In-Degree Law]
+  \label{thm:ramp}
+  \begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+    \item \emph{Continuum 2-step ramp law:} On $[0, 1]^2$, set $K_+(u, v) := \mathbf{1}_{u \le v} + \mathbf{1}_{1 \le u + v}$ and
+      \[
+        K_p(u, v) := p K_+(u, v) + (1 - p)\,(2 - K_+(u, v)), \qquad
+        \rho_p(v) := 1 + (2p - 1)(2v - 1).
+      \]
+      Then for every $p \in \R$ and all $u, w \in [0, 1]$,
+      \[
+        \int_0^1 K_p(u, v)\,K_p(v, w)\,dv = \rho_p(w), \qquad
+        \int_0^1 \rho_p(v)\,K_p(v, w)\,dv = \rho_p(w),
+      \]
+      with exact total-variation bias $\frac{1}{2}\int_0^1 |\rho_p(v) - 1|\,dv = |2p - 1|/4$ and collision speedup factor $\kappa := \int_0^1 \rho_p(v)^2\,dv = 1 + (2p - 1)^2/3$.
+    \item \emph{Finite-$r$ zero-in-degree law at $[0]$:} For every prime $r$, even $m = |\Lambda| \ge 2$, section $\mathrm{rep}$, $k \ge 1$, and $R : \mathrm{Fin}\,k \to \Zr$,
+      \[
+        \sum_{u \in S} P(u, [0]) = \frac{\#\{j \in \mathrm{Fin}\,k : -R_j \in \mathrm{range}(\mathrm{rep})\}}{k}.
+      \]
+      In particular, whenever $R_j \neq 0$ and $R_j \in \mathrm{range}(\mathrm{rep})$ for all $j$, $P(u, [0]) = 0$ for all $u \in S$ and every stationary vector $\pi$ satisfies $\pi([0]) = 0$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  Verified as \leanref{min_rep_continuum_ramp_and_zero_indegree} via \leanmod{M2/ContinuumRamp.lean}.
+  For (1), rewrite $K_p(u, v) = 1 + (2p - 1)(K_+(u, v) - 1)$. Splitting the interval integral $\int_0^1$ at $u$, $1 - u$, $w$, and $1 - w$ shows $\int_0^1 (K_+(u, v) - 1)\,dv = 0$ (row-stochasticity) and $\int_0^1 (K_+(u, v) - 1)(K_+(v, w) - 1)\,dv = 0$ identically for all $u, w \in [0, 1]$ (exact 2-step nilpotency of the centered kernel), while $\int_0^1 (K_+(v, w) - 1)\,dv = 2w - 1$. Expanding the product leaves $1 + (2p - 1)(2w - 1) = \rho_p(w)$ in two steps regardless of $u$, and integrating $\rho_p(v) K_p(v, w)$ cancels the cross-term identically. Direct integration over $[0, 1]$ gives $\frac{1}{2}|2p - 1|\int_0^1 |2v - 1|\,dv = |2p - 1|/4$ and $\int_0^1 (1 + (2p - 1)(2v - 1))^2\,dv = 1 + (2p - 1)^2/3$.
+  For (2), $\mathrm{rep}(u) + R_j = 0 \iff \mathrm{rep}(u) = -R_j$, which occurs for at most one $u \in S$ (specifically $u = [-R_j]$ when $-R_j \in \mathrm{range}(\mathrm{rep})$). Since $m$ is even, $-1 \in \Lambda$ (unique element of order $2$ in the cyclic group $\Lambda$), so $R_j \neq 0$ and $R_j \in \mathrm{range}(\mathrm{rep})$ force $-R_j \neq R_j$ to lie in the same orbit $[R_j]$ and hence outside $\mathrm{range}(\mathrm{rep})$. Thus every term $P(u, [0])$ vanishes and $\pi([0]) = \sum_u \pi(u) P(u, [0]) = 0$.
+\end{proof}
+
+\begin{theorem}[Fruitless $2\ell$-Cycles, M3 Traps, and Survival Ceilings]
+  \label{thm:obstructions}
+  Let $r$ be prime, $|\Lambda| = m \ge 2$ even, and $k \ge 1$. For step sequence $\mathrm{step} : \N \to \Zr$ and twist sequence $\mathrm{tw} : \N \to (\Zr)^\times$, define the twisted walk $x_0^{\mathrm{tw}} := x_0$, $x_{t+1}^{\mathrm{tw}} := \mathrm{tw}(t)(x_t^{\mathrm{tw}} + \mathrm{step}(t))$. Then:
+  \begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+    \item \emph{Universal fruitless $2\ell$-cycles:} For every $\ell \ge 1$, $(x_0, a_0, b_0, d) \in (\Zr)^4$, coefficients $c, e : \mathrm{Fin}\,k \to \Zr$, index pattern $j : \mathrm{Fin}\,\ell \to \mathrm{Fin}\,k$, and arbitrary twists $\lambda_0, \dots, \lambda_{\ell-2} \in \Lambda$, there exists $\mathrm{tw}_0 : \mathrm{Fin}\,\ell \to \Lambda$ extending $\lambda$ with $\prod_{i=0}^{\ell-1}\mathrm{tw}_0(i) = -1$ such that repeating $(\mathrm{tw}_0, j)$ periodically with period $\ell$ returns $(x_{2\ell}^{\mathrm{tw}}, a_{2\ell}^{\mathrm{tw}}, b_{2\ell}^{\mathrm{tw}}) = (x_0, a_0, b_0)$ identically (zero information on $d$).
+    \item \emph{M3 symmetrized-pool lumpability and reversibility:} If $R$ is $\Lambda$-invariant ($\forall g \in \Lambda,\ \exists \sigma \in S_k,\ \forall i,\ R_{\sigma(i)} = g R_i$), then $P$ is independent of the section $\mathrm{rep}$, reversible with respect to $\muorb$ ($\muorb(u) P(u, v) = \muorb(v) P(v, u)$), preserves $\muorb$, and for every $a \in \Zr$ satisfies $\mathrm{Im}(\widehat{C}_R(a)) = 0$ with explicit eigenvector $f_a(u) := (\Pi_\Lambda \chi_a)(\mathrm{rep}(u))$ ($f_a([0]) = 1$, $P f_a = \widehat{C}_R(a)\,f_a$).
+    \item \emph{M3 $m$-fold 2-cycle and $m^2$-fold 4-cycle traps:} If $(c, e)$ is jointly $\Lambda$-invariant ($\forall g \in \Lambda, i,\ \exists i',\ c_{i'} = g c_i \wedge e_{i'} = g e_i$), then for every $(x_0, a_0, b_0, d)$: (a) for every $j_0$ and free twist $g_1 \in \Lambda$, there exists $j_1$ closing a fruitless 2-cycle with twists $(g_1, g_1^{-1})$; and (b) for every $j_0, j_1$ and free twists $g_1, g_2, g_3 \in \Lambda$, there exist $j_2, j_3$ closing a fruitless 4-cycle with twists $(g_1, g_2, g_3, (g_3 g_2 g_1)^{-1})$.
+    \item \emph{Memoryless single-walk survival ceilings:} For injective nonzero $R$, any $K \in \N$, and any $x_0 \in S$:
+      \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+        \item Over uniform random $(\mathrm{rep}, h)$, the probability that $\mathrm{rhoTrail}(h, x_0, 0), \dots, \mathrm{rhoTrail}(h, x_0, 2K)$ are all distinct is at most $\big(1 - \frac{1 - 1/k}{m k}\big)^K$.
+        \item If $R$ is $\Lambda$-invariant (M3), then for \emph{every} deterministic section $\mathrm{rep}$, over uniform $h$, the same survival probability is at most $\big(1 - \frac{1 - 1/k}{k}\big)^K$.
+      \end{itemize}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  Verified as \leanref{obstruction_fruitless_cycles_and_m3_trap} via \leanmod{M2/Obstructions.lean} and \leanmod{M2/Survival.lean}.
+  For (1), set $\mathrm{tw}_0(\ell - 1) := -(\prod_{i=0}^{\ell-2}\lambda_i)^{-1} \in \Lambda$ (using $-1 \in \Lambda$ since $m$ is even). Unrolling the affine recurrence over one period gives $x_\ell^{\mathrm{tw}} = (-1) x_0 + C$ for a linear combination $C$ of the $\ell$ addends; applying the identical second period gives $x_{2\ell}^{\mathrm{tw}} = (-1)(-x_0 + C) + C = x_0$, and the exact same linear identity holds simultaneously for $a_t^{\mathrm{tw}}$ and $b_t^{\mathrm{tw}}$.
+  For (2), $\Lambda$-invariance of $R$ makes $C_R$ commute with the $\Lambda$-action, so the row counts of $P(u, v)$ depend only on orbits, $W_{\mathrm{rep}}$ drops out, and $-1 \in \Lambda$ implies $R$ is closed under negation, yielding both $\muorb$-reversibility and real eigenvalues $\widehat{C}_R(a) \in \R$ with eigenfunctions $f_a$.
+  For (3), in the 2-cycle case choose $j_1$ with $(c_{j_1}, e_{j_1}) = (-g_1 c_{j_0}, -g_1 e_{j_0})$ so $g_1^{-1}(g_1(x_0 + R_{j_0}) + R_{j_1}) = x_0$ identically; in the 4-cycle case pick $j_2, j_3$ matching $-g_2 g_1$ on $j_0$ and $-g_3 g_2$ on $j_1$ (and symmetrically for $a, b$) to cancel the entire affine sum for all three free twists.
+  For (4), \leanmod{M2/Survival.lean} proves an abstract inductive ceiling (\leanref{pi_walk_survival_le}) on finite product function spaces $\prod_{w \in S} F_w$: conditioning on the first $2t$ distinct states leaves the next two unqueried coordinates independent and uniform, giving a fresh 2-cycle back-step probability at least $(1 - 1/k)/(mk)$ for random $(\mathrm{rep}, h)$ and $(1 - 1/k)/k$ for M3 under any deterministic $\mathrm{rep}$; multiplying across $K$ two-step blocks yields both ceilings.
+\end{proof}
+
+\section{Explicit \texorpdfstring{$\F_{2^s}$ $t$-Wise}{F\_\{2\^{}s\} t-Wise} Independence and Trail Concentration}
+\label{sec:m3}
+
+\begin{theorem}[Explicit $\F_{2^s}$ Polynomial Hash and Exact $q$-Trail Equivalence]
+  \label{thm:polyhash}
+  \begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+    \item \emph{Explicit $\F_{2^s}$ embedding and balanced projection:} For all $s \ge 1$, $b \le s$, and any finite set $S$ with $|S| \le 2^s$, there exist a finite field $F$ of cardinality $2^s$ as an $\F_2$-algebra, an injection $\iota : S \hookrightarrow F$, a surjective $\F_2$-linear map $L : F \to \F_2^b$, and a bijection $e : \F_2^b \simeq \mathrm{Fin}(2^b)$ such that every fiber of $\phi := e \circ L$ has cardinality $2^{s-b}$.
+    \item \emph{Exact $t$-wise independence (Wegman--Carter stepping-stone):} For every finite field $F$, $k \ge 1$, injective $\iota : S \hookrightarrow F$, balanced $\phi : F \to \mathrm{Fin}\,k$, $t$ distinct inputs $u_0, \dots, u_{t-1} \in S$, and any outputs $y_0, \dots, y_{t-1} \in \mathrm{Fin}\,k$,
+      \[
+        \#\big\{c \in F^t : \forall i < t,\ \mathrm{polyHash}_{\iota,\phi,c}(u_i) = y_i\big\} \cdot k^t = |F|^t.
+      \]
+    \item \emph{Exact $q$-trail trajectory-law equivalence (Lemma~4.5):} For any prime $r$, $\Lambda \le (\Zr)^\times$, section $\mathrm{rep}$, $R : \mathrm{Fin}\,k \to \Zr$ ($k \ge 1$), finite field $F$, injective $\iota : S \hookrightarrow F$, balanced $\phi : F \to \mathrm{Fin}\,k$, and $q, L, t$ satisfying $q(L - 1) \le t$, every $q$-tuple of length-$L$ trajectories $\tau : \mathrm{Fin}\,q \to \mathrm{Fin}\,L \to S$ (including coalescing trajectories) has identical joint probability under $\mathrm{polyHash}$ with uniform $(c, x_0) \in F^t \times (\Zr)^q$ and under a full uniform random oracle $h \in (S \to \mathrm{Fin}\,k)$ with uniform $x_0 \in (\Zr)^q$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  Verified as \leanref{gf2_poly_twise_indep_and_qtrail_equiv} via \leanmod{M3/PolyHash.lean}.
+  For (1), take $F := \mathrm{GaloisField}\ 2\ s$ ($|F| = 2^s$, $\dim_{\F_2} F = s$), embed $S \hookrightarrow F$ via cardinality comparison, and project onto the first $b$ coordinates of an $\F_2$-basis of $F$; every affine fiber of the surjective linear map $L$ has size $|\ker L| = 2^{s-b}$.
+  For (2), following the classical Wegman--Carter \cite{WegmanCarter1981} construction composed with balanced $\phi$, given $m \le t$ distinct points $u_0, \dots, u_{m-1} \in S$ (handling $m \le t$ uniformly via coefficient splitting $\mathrm{Fin}\,m \oplus \mathrm{Fin}(t - m) \simeq \mathrm{Fin}\,t$), for each fixed choice of high-degree coefficients $(c_m, \dots, c_{t-1}) \in F^{t-m}$ the evaluation map on $(c_0, \dots, c_{m-1})$ is an affine shift of the $m \times m$ Vandermonde matrix at distinct nodes $\iota(u_i)$, which is invertible over $F$. Summing over the $(|F|/k)^m$ preimages in $\phi^{-1}(y_0) \times \dots \times \phi^{-1}(y_{m-1})$ yields exact $m$-wise independence (in particular $t$-wise independence).
+  For (3), fixing any trajectory tuple $\tau$, the event $\forall i, s,\ \mathrm{rhoTrail}(h, [x_0(i)], s) = \tau(i, s)$ decomposes into a starting-point constraint $[x_0(i)] = \tau(i, 0)$ independent of $h$, together with a hash constraint $h(u) \in A_\tau(u)$ at each state $u$ in the set $U(\tau) := \{\tau(i, s) : i < q,\ s < L - 1\}$ of queried states (where $A_\tau(u)$ is the intersection over all transitions leaving $u$). Crucially, coalescence only \emph{decreases} $|U(\tau)|$, so $m := |U(\tau)| \le q(L - 1) \le t$ always holds. Exact $m$-wise independence of $\mathrm{polyHash}$ therefore matches the product $\prod_{u \in U(\tau)} |A_\tau(u)| / k$ of the full random oracle identically.
+\end{proof}
+
+\begin{theorem}[Hilbert--Schmidt Trace, Self-Collision, $B$-Truncation, and Bonferroni]
+  \label{thm:concentration}
+  Let $r$ be prime, $|\Lambda| = m \ge 2$, $\mathrm{rep}$ be any section, $k \ge 1$, and $R : \mathrm{Fin}\,k \to \Zr$ be injective and nonzero with $\gamma < 1$. Write $T := Q_0 P Q_0$ and $\alpha_r := 1 + (2m - 1)/r$. Then:
+  \begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+    \item \emph{Hilbert--Schmidt and trace bounds:} $\|T\|_{\mathrm{HS}, \muorb}^2 := \sum_{u, v} \frac{\muorb(u)}{\muorb(v)} T(u, v)^2 \le \alpha_r r / k - 1$, and for every $s \ge 2$, $|\tr(T^s)| \le \gamma^{s-2}\alpha_r r / k$ and $\tr(P^s) \le 1 + \gamma^{s-2}\alpha_r r / k$.
+    \item \emph{Trail self-collision (Lemma~4.2):} For every $L \ge 2$, $\sum_{y \text{ non-inj.}} \Prob_{\mathrm{MC}}(y) \le \eta_{\mathrm{ub}}(r, m, k, L, \gamma, \varepsilon)$.
+    \item \emph{Heavy-set $B$-truncation (Lemma~4.3):} For all $L \ge 1$ and $\delta_{\mathrm{h}} \in (0, 1)$, setting $B := B(L, \varepsilon, \delta_{\mathrm{h}})$,
+      \[
+        \sum_{\substack{y \in S^L \\ \exists t < L,\ \bar{\nu}_L(y_t) > B\muorb(y_t)}} \Prob_{\mathrm{MC}}(y) \le \eta_{\mathrm{h}}(L, \varepsilon, B) \le \delta_{\mathrm{h}}.
+      \]
+    \item \emph{Bonferroni double-intersection bound (Lemma~4.4):} For all $L \ge 2$, $j_1 \ge 2$, $j_2 \ge 1$, and any predicate $E_{\mathrm{ok}}$ on $S^L$ implying injectivity,
+      \begin{multline*}
+        \sum_{\substack{y_1, y_2 \in S^L \\ E_{\mathrm{ok}}(y_1) \wedge E_{\mathrm{ok}}(y_2)}} \Prob_{\mathrm{MC}}(y_1)\,\Prob_{\mathrm{MC}}(y_2)\,\binom{\#\{(t_1, t_2) : y_1(t_1) = y_2(t_2)\}}{2} \\
+        \le \frac{L^2}{|S|}\!\left(1 + \frac{m-1}{r}\right)(1 + \varepsilon^2)\big(\delta_{\mathrm{same}}(j_1) + \delta_{\mathrm{rev}}(j_2)\big).
+      \end{multline*}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  Verified as \leanref{trail_survival_truncation_and_bonferroni} via \leanmod{M3/MarkovTrails.lean}, \leanmod{M3/TraceAndTruncation.lean}, and \leanmod{M3/Bonferroni.lean}.
+  For (1), because $R$ is injective and nonzero, each row $P(u, \cdot)$ places at most $m/k$ mass on any nonzero orbit and at most $1/k$ on $[0]$ (Lemma~4.0 in \leanmod{M3/MarkovTrails.lean}), yielding $\|P\|_{\mathrm{HS},\muorb}^2 = \sum_{u,v}\frac{\muorb(u)}{\muorb(v)}P(u,v)^2 \le \alpha_r r/k$. Applying the similarity conjugation $\widetilde{T} := D_{\muorb}^{1/2} T D_{\muorb}^{-1/2}$ (\leanref{simMat}) turns the weighted Hilbert--Schmidt norm into the Frobenius norm $\|\widetilde{T}\|_F^2 = \|\widetilde{P}\|_F^2 - 1 \le \alpha_r r / k - 1$ (since $T$ annihilates $\mathbf{1}$). By submultiplicativity $\|\widetilde{T}^{s-1}\|_F \le \|\widetilde{T}\|_2^{s-2}\|\widetilde{T}\|_F \le \gamma^{s-2}\|\widetilde{T}\|_F$ and Cauchy--Schwarz on $|\tr(\widetilde{T}^s)| = |\langle (\widetilde{T}^{s-1})^\top, \widetilde{T}\rangle_F|$, we obtain $|\tr(T^s)| \le \gamma^{s-2}\|\widetilde{T}\|_F^2 \le \gamma^{s-2}\alpha_r r / k$ and $\tr(P^s) = 1 + \tr(T^s)$.
+
+  For (2), union-bounding over repeat times $0 \le t_1 < t_2 < L$ reduces non-injectivity to $\sum_{t_1 < t_2} \sum_u \nu_{t_1}(u) P^{t_2 - t_1}(u, u)$. One-step repeats ($t_2 - t_1 = 1$) satisfy $P(u, u) \le (m - 1)/k$ since $R_j \neq 0$; multi-step repeats ($s = t_2 - t_1 \ge 2$) split $\nu_{t_1} = \muorb + (\nu_{t_1} - \muorb)$ using $\sum_u \muorb(u) P^s(u, u) \le (m/r)\,\tr(P^s)$ from (1) and the uniform $L^2(\muorb)$ defect bound $\|\nu_{t_1}/\muorb - 1\| \le \varepsilon$ from \Cref{thm:mixing}(4) together with $\|P^s(\cdot, \cdot)\|_{\mathrm{diag}}$ via $\widetilde{T}$, summing geometrically to $\eta_{\mathrm{ub}}$.
+
+  For (3), let $S_{\mathrm{heavy}}(B) := \{u \in S : \bar{\nu}_L(u) > B \muorb(u)\}$. By a union bound over $t < L$, the hitting probability is at most $L\sum_{u \in S_{\mathrm{heavy}}(B)} \bar{\nu}_L(u)$. Writing $\bar{\nu}_L(u) = \muorb(u)(1 + \Delta(u))$ with $\Delta(u) > B - 1$, convexity of $L^2$ norms on $\bar{\nu}_L = L^{-1}\sum_{t<L}\nu_t$ gives $\|\Delta\|_{L^2(\muorb)} \le \varepsilon$; applying Chebyshev/Markov yields $L\sum_{u \in S_{\mathrm{heavy}}(B)} \bar{\nu}_L(u) \le L B \varepsilon^2 / (B - 1)^2 = \eta_{\mathrm{h}}$, and substituting $B = 1 + u + \sqrt{u}$ satisfies $B/(B-1)^2 \le 1/u$, proving $\eta_{\mathrm{h}} \le \delta_{\mathrm{h}}$.
+
+  For (4), since $E_{\mathrm{ok}}$ forces injectivity, any unordered pair of distinct shared hits between $y_1$ and $y_2$ is either same-order ($t_1 < t_1'$ and $t_2 < t_2'$) or reverse-order ($t_1 < t_1'$ and $t_2' < t_2$). Splitting transition gaps $d_1 = t_1' - t_1, d_2 = |t_2' - t_2|$ at thresholds $j_1$ and $j_2$, short gaps are bounded deterministically via $P^d(u, v) \le m/k$ (Lemma~4.0), while long gaps are bounded via the entrywise mixing and uniform $L^2(\muorb)$ bilinear inequalities (Lemma~4.1 in \leanmod{M3/MarkovTrails.lean}), summing finite geometric tails cleanly in \leanmod{M3/Bonferroni.lean} to $\delta_{\mathrm{same}}(j_1) + \delta_{\mathrm{rev}}(j_2)$.
+\end{proof}
+
+\section{Standard-Model Multi-Trail and Distinguished-Point \texorpdfstring{Pollard-$\rho$}{Pollard-Rho}}
+\label{sec:m4}
+
+\begin{theorem}[Standard-Model Multi-Trail Quotient Pollard-$\rho$]
+  \label{thm:basic-rho}
+  \begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+    \item \emph{Finite-$r$ Paley--Zygmund collision lower bound (zero ROM):} Let $r$ be prime, $|\Lambda| = m \ge 2$, $\mathrm{rep}$ be any section, $k \ge 1$, $R : \mathrm{Fin}\,k \to \Zr$ injective and nonzero with $\gamma < 1$, $L \ge 2$, $M \ge 4$, $\delta_{\mathrm{h}} \in (0, 1)$, and let $F$ be any finite field with injective $\iota : S \hookrightarrow F$ and balanced $\phi : F \to \mathrm{Fin}\,k$. Set $t := 4(L - 1)$, $B := B(L, \varepsilon, \delta_{\mathrm{h}})$, $\eta := \eta_{\mathrm{ub}}(r, m, k, L, \gamma, \varepsilon)$, $\eta_{\mathrm{h}} := \eta_{\mathrm{h}}(L, \varepsilon, B)$,
+      \begin{align*}
+        \rho_{\mathrm{low}} &:= (1 - \eta - \eta_{\mathrm{h}})^2 - \left(1 + \frac{m-1}{r}\right)(1 + \varepsilon^2)\big(\delta_{\mathrm{same}}(2) + \delta_{\mathrm{rev}}(2)\big), \\
+        \mu_{\mathrm{low}} &:= \binom{M}{2}\frac{L^2}{|S|}\,\rho_{\mathrm{low}}.
+      \end{align*}
+      Whenever $\eta + \eta_{\mathrm{h}} < 1$ and $\rho_{\mathrm{low}} > 0$, over uniform $(c, x_0) \in F^t \times (\Zr)^M$ with $h_c := \mathrm{polyHash}_{\iota,\phi,c}$,
+      \begin{multline*}
+        \Prob\!\Big[\exists\,\alpha < \beta,\ \exists\,t_1, t_2 < L,\ \mathrm{rhoTrail}(h_c, [x_0(\alpha)], t_1) = \mathrm{rhoTrail}(h_c, [x_0(\beta)], t_2)\Big] \\
+        \ge \mathrm{pzLowerBound}\big(\mu_{\mathrm{low}},\,\mathcal{E}_{\mathrm{triple}} + \mathcal{E}_{\mathrm{coal}}\big).
+      \end{multline*}
+    \item \emph{Addend concentration at $k = \Theta(m \ln r)$:} Let $\Omega_R := \{R : \mathrm{Fin}\,k \to \Zr \mid R \text{ injective},\ \forall j,\, R_j \neq 0\}$ with $1 \le k \le r - 1$. For every $\tau > 1/(r - 1)$,
+      \[
+        \Prob_{R \sim \Omega_R}\big[\lCay(R) \ge \tau\big] \le 2(r - 1)\exp\!\left(-\frac{k(\tau - 1/(r - 1))^2}{4}\right).
+      \]
+      Hence for any $\gamma_0$ with $\gamma_0/\sqrt{m} > 1/(r - 1)$ and $k \ge 4\ln(2r(r - 1)) / (\gamma_0/\sqrt{m} - 1/(r - 1))^2 = \Theta(m \ln r)$, we have $\Prob_{R \sim \Omega_R}[\gamma < \gamma_0] \ge 1 - 1/r$.
+    \item \emph{Exact $1 - 1/r$ discrete-log recovery:} For \emph{every} fixed hash $h : S \to \mathrm{Fin}\,k$, section $\mathrm{rep}$, coefficients $c, e : \mathrm{Fin}\,k \to \Zr$, secret $d \in \Zr$, starting values $x_0 : \mathrm{Fin}\,M \to \Zr$, and distinct indices $\alpha \neq \beta$, if $\mathrm{rhoTrail}(h, [x_0(\alpha)], t_1) = \mathrm{rhoTrail}(h, [x_0(\beta)], t_2)$ with $R_j = c_j + d e_j$, then over uniform $b_0 : \mathrm{Fin}\,M \to \Zr$ (setting $a_0 = x_0 - d b_0$),
+      \[
+        \Prob_{b_0}\big[\mathrm{dlogRecovers}(x_0(\alpha), b_0(\alpha), x_0(\beta), b_0(\beta), t_1, t_2)\big] = 1 - \frac{1}{r}.
+      \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  Verified as \leanref{standard_model_multitrail_quotient_rho} via \leanmod{M4/PaleyZygmundEngine.lean}, \leanmod{M4/TruncatedCoupling.lean}, \leanmod{M4/Hoeffding.lean}, and \leanmod{M4/DlogRecovery.lean}.
+  For (1), define a truncated indicator $I_{\alpha,\beta}$ for each ordered trail pair $\alpha < \beta$ that holds when both trails stay outside the heavy set $S_{\mathrm{heavy}}(B)$, are injective, and collide; set $Z := \sum_{\alpha < \beta} I_{\alpha,\beta}$. By the monotone Paley--Zygmund inequality (\leanref{paley_zygmund_monotone}), $\Prob[Z > 0] \ge \E[Z]^2 / \E[Z^2]$. Every term in $\E[Z]$ and $\E[Z^2]$ depends on at most $4$ trails of length $L$, so \Cref{thm:polyhash}(3) at $t = 4(L - 1)$ equates both moments \emph{identically} to those under a full random oracle $h$.
+  Under $h$, \leanmod{M4/TruncatedCoupling.lean} introduces truncated transcripts (\leanref{truncKey}, \leanref{truncVset}) stopped upon entering $S_{\mathrm{heavy}}(B)$: conditional on any prior revealed set of at most $j L$ states, a fresh trail hits it with probability at most $j B m L^2 / r$ (Lemma~4.6, because every non-heavy state satisfies $\bar{\nu}_L(u) \le B m / r$). For a single pair $(\alpha, \beta)$, lazy coupling to two independent Markov trails (\leanref{twoTrail_coupling_lower_bound}) plus inclusion--exclusion $\mathbf{1}_{W \ge 1} \ge W - \binom{W}{2}$ and \Cref{thm:concentration}(2)--(4) yields $p_2 := \E[I_{\alpha,\beta}] \ge (L^2 / |S|)\,\rho_{\mathrm{low}}$, so $\E[Z] \ge \mu_{\mathrm{low}}$. Expanding $\E[Z^2]$ over diagonal pairs, shared-trail triples ($\le \mathcal{E}_{\mathrm{triple}}$), disjoint non-crossing pairs (which by disjoint-support hash independence \leanref{hashSplitEquiv} satisfy $p_4^{\mathrm{disj}} \le p_2^2$, contributing negative covariance $6\binom{M}{4} p_2^2 \le \E[Z]^2$), and 4-trail crossing/coalescing tuples ($\le \mathcal{E}_{\mathrm{coal}}$) yields $\E[Z^2] \le \E[Z] + \E[Z]^2 + \mathcal{E}_{\mathrm{triple}} + \mathcal{E}_{\mathrm{coal}}$ and thus $\mathrm{pzLowerBound}(\mu_{\mathrm{low}}, \mathcal{E}_{\mathrm{triple}} + \mathcal{E}_{\mathrm{coal}})$.
+
+  For (2), \leanmod{M4/Hoeffding.lean} proves Hoeffding's scalar MGF bound $e^{-ph}(1 - p + pe^h) \le e^{h^2/8}$ via calculus (\leanref{hoeffding_scalar_mgf}), derives the bounded-variable MGF lemma on $[-1, 1]$, and proves Hoeffding's \cite{Hoeffding1963} Theorem~4 convex-expectation dominance of sampling without replacement by i.i.d.\ sampling with replacement as an internal supporting lemma (\leanref{hoeffding_without_replacement_mgf}) via an exact $k$-subset algebraic coupling and $\mathrm{Equiv.Perm}$ symmetry. Applying this separately to the real and imaginary parts of $\chi_a(R_j)$ (each centered with mean $-1/(r - 1)$ on $\Zr \setminus \{0\}$ and range in $[-1, 1]$), optimizing the Chernoff parameter, and union-bounding over $a \in \Zr \setminus \{0\}$ gives the stated tail bound; substituting $\tau = \gamma_0/\sqrt{m}$ yields $\Prob[\gamma < \gamma_0] \ge 1 - 1/r$.
+
+  For (3), holding $x_0$ fixed and setting $a_0 = x_0 - d b_0$ leaves $a_0 + d b_0 = x_0$ completely invariant, so the orbit trajectories and canonicalizing twists $g_t$ do not depend on $b_0$ at all. Induction on $t$ in \leanmod{M4/DlogRecovery.lean} (\leanref{trackedAB_invariant_and_affine}) shows $b_t(\alpha) = G_{\alpha, t}\,b_0(\alpha) + C_{\alpha, t}$ with invertible cumulative twist $G_{\alpha, t} \in \Lambda \le (\Zr)^\times$ and constant shift $C_{\alpha, t}$ independent of $b_0$. For $\alpha \neq \beta$, $b_0(\alpha)$ and $b_0(\beta)$ are independent and uniform on $\Zr$, so $G_{\alpha, t_1} b_0(\alpha) - G_{\beta, t_2} b_0(\beta)$ hits the single bad value $C_{\beta, t_2} - C_{\alpha, t_1}$ with probability exactly $1/r$; on the remaining $1 - 1/r$ fraction, $b_{t_2}(\beta) \neq b_{t_1}(\alpha)$ and $a_{t_1}(\alpha) + d b_{t_1}(\alpha) = \mathrm{rep}(u) = a_{t_2}(\beta) + d b_{t_2}(\beta)$ solves uniquely for $d$.
+\end{proof}
+
+\begin{theorem}[Standard-Model Distinguished-Point Quotient Pollard-$\rho$]
+  \label{thm:dp-rho}
+  Under the hypotheses of \Cref{thm:basic-rho}(1), let $A \subseteq F$ satisfy $\theta := |A|/|F| \ge 1/L$. Set $t := 4(2L - 1)$, $B_2 := B(2L, \varepsilon, \delta_{\mathrm{h}})$, $\eta_2 := \eta_{\mathrm{ub}}(r, m, k, 2L, \gamma, \varepsilon)$, $\eta_{\mathrm{h},2} := \eta_{\mathrm{h}}(2L, \varepsilon, B_2)$,
+  \begin{align*}
+    \rho_{\mathrm{dp}} &:= (1 - \eta_2 - \eta_{\mathrm{h},2})^2 - 4\left(1 + \frac{m-1}{r}\right)(1 + \varepsilon^2)\big(\delta_{\mathrm{same}}(2L, 2) + \delta_{\mathrm{rev}}(2L, 2)\big), \\
+    \mu_{\mathrm{dp}} &:= \binom{M}{2}\frac{L^2}{|S|}\,\rho_{\mathrm{dp}}.
+  \end{align*}
+  Let $p_{\mathrm{good}}$ be the probability over uniform $(c, x_0) \in F^t \times (\Zr)^M$ that there exist $\alpha < \beta$ such that trail $\alpha$ is injective and $B_2$-light across all $2L$ steps and collides at some $t_1, t_2 < L$ with trail $\beta$ whose prefix up to $t_2$ is $B_2$-light (\leanref{dpGoodEvent}), and let $\mathrm{dpDetected}$ denote existence of $\alpha < \beta$ and $t_1, t_2 < 2L$ with $\mathrm{rhoTrail}_\alpha(t_1) = \mathrm{rhoTrail}_\beta(t_2)$ satisfying $\mathrm{affineDP}_{\iota, A, (a,b)}$ at that orbit. Then:
+  \begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+    \item Whenever $\eta_2 + \eta_{\mathrm{h},2} < 1$ and $\rho_{\mathrm{dp}} > 0$, $p_{\mathrm{good}} \ge \mathrm{pzLowerBound}\big(\mu_{\mathrm{dp}},\, \mathcal{E}_{\mathrm{triple}}(2L) + \mathcal{E}_{\mathrm{coal}}(2L)\big)$.
+    \item Over uniform $((c, x_0), (a, b)) \in (F^t \times (\Zr)^M) \times F^2$, $\Prob[\mathrm{dpDetected}] \ge \frac{1}{2 - 1/L}\,p_{\mathrm{good}}$.
+    \item For every fixed $(c, x_0)$, expected total stored distinguished points across all $M$ trails of length $2L$ over uniform $(a, b) \in F^2$ equals $2ML(|A|/|F|)$ exactly; when $|A| = \lfloor (|F| + L - 1)/L \rfloor$, this is at most $2M(1 + L/|F|)$.
+    \item Every detected distinct-trail DP collision with $R_j = c_j + d e_j$ recovers $d$ with exact probability $1 - 1/r$ over uniform $b_0 \in (\Zr)^M$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  Verified as \leanref{standard_model_dp_quotient_rho} via \leanmod{M4/PaleyZygmundEngine.lean} and \leanmod{M4/DistinguishedPoints.lean}.
+  For (1), instantiate the unified truncated Paley--Zygmund engine (\leanref{standard_model_truncated_pz}) at total length $L_{\mathrm{tot}} = 2L$ with $t = 4(2L - 1)$. To rule out trail $\beta$ entering the post-$L$ suffix of trail $\alpha$ before time $L$, \leanmod{M4/PaleyZygmundEngine.lean} applies the elementary integer Bonferroni inequality $\mathbf{1}_{w_1 \ge 1 \wedge w_2 = 0} \ge w_1 - \binom{w_1 + w_2}{2}$ to the collision counts $w_1$ (in $[0, L)$) and $w_2$ (in $[L, 2L)$), which accounts for the factor $4 = (2L)^2 / L^2$ in $\rho_{\mathrm{dp}}$.
+  For (2), conditional on any $(c, x_0)$ satisfying \leanref{dpGoodEvent}, after the collision at $(t_1, t_2) \in [0, L)^2$ trails $\alpha$ and $\beta$ merge deterministically along the remaining suffix $\mathrm{rhoTrail}_\alpha(t_1), \dots, \mathrm{rhoTrail}_\alpha(t_1 + L - 1)$, which consists of $L$ \emph{distinct} orbits because trail $\alpha$ is injective of length $2L$. Exact 1-wise marginal ($|F|\cdot|A|$) and 2-wise pairwise ($|A|^2$) fiber counts of $\mathrm{affineDP}_{\iota, A, (a,b)}$ on distinct points give $\E[N_{\mathrm{DP}}] = L\theta$ and $\E[N_{\mathrm{DP}}^2] = L\theta + L(L-1)\theta^2$; Paley--Zygmund on $N_{\mathrm{DP}}$ with $\theta \ge 1/L$ yields $\Prob_{a,b}[N_{\mathrm{DP}} \ge 1] \ge (L\theta)^2 / (L\theta + L(L-1)\theta^2) \ge 1/(2 - 1/L)$.
+  For (3), linearity of expectation over the $2ML$ trail positions using the exact marginal $|A|/|F|$ gives $2ML(|A|/|F|)$ directly, and the ceiling inequality $\lfloor(|F| + L - 1)/L\rfloor \le |F|/L + 1$ gives $2M(1 + L/|F|)$.
+  Part (4) is an immediate corollary of \Cref{thm:basic-rho}(3).
+\end{proof}
+
+\paragraph{Concrete finite-$r$ parameter witnesses.}
+Evaluating the explicit closed-form expressions of \Cref{thm:basic-rho,thm:dp-rho} numerically outside Lean at $L = \lceil \ln r \rceil$, $\gamma_0 = 1/6$, $\delta_{\mathrm{h}} = 0.06$, and $k = 2^{\lceil\log_2 k_{\min}\rceil} \in [296, 527]\,m \ln r$ confirms that the finite-$r$ lower bounds are non-vacuous across cryptographic scales (\Cref{tab:witnesses}).
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}rrlrrrrrrr@{}}
+    \toprule
+    \textbf{Scale $r$} & $m$ & \textbf{Mode} & $k = 2^b$ & $t$ & \textbf{Seed (KB)} & $\rho_{\mathrm{low}}$ & $\mathcal{E}_{\mathrm{coal}}$ & $\mathrm{PZ}_{\mathrm{lb}}$ & \textbf{Rec.\ LB} \\
+    \midrule
+    $10^9$ & $2$ & Basic ($c=4$) & $16{,}384$ & $80$ & $0.28$ & $0.8530$ & $8.17 \times 10^{-1}$ & $0.6866$ & $\mathbf{0.6866}$ \\
+    $10^{12}$ & $2$ & Basic ($c=4$) & $16{,}384$ & $108$ & $0.51$ & $0.8492$ & $2.89 \times 10^{-3}$ & $0.8569$ & $\mathbf{0.8569}$ \\
+    $10^{12}$ & $6$ & Basic ($c=4$) & $65{,}536$ & $108$ & $0.50$ & $0.8470$ & $3.11 \times 10^{-2}$ & $0.8139$ & $\mathbf{0.8139}$ \\
+    $2^{64}$ & $6$ & Basic ($c=4$) & $131{,}072$ & $176$ & $1.33$ & $0.8467$ & $1.51 \times 10^{-8}$ & $0.8713$ & $\mathbf{0.8713}$ \\
+    $2^{128}$ & $6$ & Basic ($c=4$) & $262{,}144$ & $352$ & $5.41$ & $0.8433$ & $2.04 \times 10^{-26}$ & $0.8709$ & $\mathbf{0.8709}$ \\
+    $2^{256}$ & $6$ & Basic ($c=4$) & $524{,}288$ & $708$ & $21.95$ & $0.8404$ & $1.67 \times 10^{-63}$ & $0.8705$ & $\mathbf{0.8705}$ \\
+    $2^{64}$ & $6$ & DP ($c=5$, $\theta=1/L$) & $131{,}072$ & $356$ & $2.71$ & $0.8342$ & $1.55 \times 10^{-5}$ & $0.9098$ & $\mathbf{0.4600}$ \\
+    $2^{256}$ & $6$ & DP ($c=5$, $\theta=1/L$) & $524{,}288$ & $1{,}420$ & $44.09$ & $0.8291$ & $1.90 \times 10^{-60}$ & $0.9120$ & $\mathbf{0.4573}$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Numerical instantiations of \Cref{thm:basic-rho,thm:dp-rho} (evaluated outside Lean at $L = \lceil \ln r \rceil$, $\gamma_0 = 1/6$, $\delta_{\mathrm{h}} = 0.06$, with $M$ chosen so $\binom{M}{2} L^2 / |S| \approx c^2/2$).}
+  \label{tab:witnesses}
+\end{table}
+
+\section{Formal Verification Architecture and Methodology}
+\label{sec:verification}
+
+All nine theorems are completely formalized in Lean~4 (\texttt{v4.35.0} + Mathlib) across 22 Lean modules totaling 13,992 lines of code. All theorem statements and helper definitions reside in a standalone Mathlib-only specification file \leanmod{Challenge.lean} (286 lines, 27.3~KiB, zero custom \texttt{structure}, \texttt{inductive}, or \texttt{class} declarations), mirrored verbatim in \leanmod{QuotientRhoMixing/Defs.lean}, and publicly exported with complete proofs by \leanmod{Solution.lean} (\Cref{tab:lean-map}).
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\leanref}[1]{{\ttfamily\scriptsize\nolinkurl{#1}}}
+  \renewcommand{\leanmod}[1]{{\ttfamily\scriptsize\nolinkurl{#1}}}
+  \newcolumntype{M}[1]{>{\raggedright\arraybackslash}p{#1}}
+  \begin{tabular}{@{}cM{5.3cm}M{3.8cm}M{5.4cm}@{}}
+    \toprule
+    \textbf{Thm.} & \textbf{Lean Declaration (\texttt{QuotientRhoMixing.*})} & \textbf{Entry Module} & \textbf{Key Proof Modules} \\
+    \midrule
+    \ref{thm:op-identities} & \leanref{quotient_operator_identities} & \leanmod{M1_QuotientSpectral} & \leanmod{M1/Operators, M1/OrbL2} \\
+    \ref{thm:contraction} & \leanref{universal_section_quotient_contraction} & \leanmod{M1_QuotientSpectral} & \leanmod{M1/Fourier, M1/Operators, M1/OrbL2} \\
+    \ref{thm:mixing} & \leanref{quotient_mixing_and_stationary_chi2} & \leanmod{M1_QuotientSpectral} & \leanmod{M1/Operators, M1/OrbL2} \\
+    \ref{thm:ramp} & \leanref{min_rep_continuum_ramp_and_zero_indegree} & \leanmod{M2_BiasAndObstructions} & \leanmod{M2/ContinuumRamp} \\
+    \ref{thm:obstructions} & \leanref{obstruction_fruitless_cycles_and_m3_trap} & \leanmod{M2_BiasAndObstructions} & \leanmod{M2/Obstructions, M2/Survival} \\
+    \ref{thm:polyhash} & \leanref{gf2_poly_twise_indep_and_qtrail_equiv} & \leanmod{M3_BoundedIndepAndTrails} & \leanmod{M3/PolyHash} \\
+    \ref{thm:concentration} & \leanref{trail_survival_truncation_and_bonferroni} & \leanmod{M3_BoundedIndepAndTrails} & \leanmod{M3/MarkovTrails, M3/TraceAndTruncation, M3/Bonferroni} \\
+    \ref{thm:basic-rho} & \leanref{standard_model_multitrail_quotient_rho} & \leanmod{M4_StandardModelCollision} & \leanmod{M4/PaleyZygmundEngine, M4/TruncatedCoupling, M4/Hoeffding, M4/DlogRecovery} \\
+    \ref{thm:dp-rho} & \leanref{standard_model_dp_quotient_rho} & \leanmod{M4_StandardModelCollision} & \leanmod{M4/PaleyZygmundEngine, M4/DistinguishedPoints, M4/DlogRecovery} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Mapping between paper theorems and machine-checked Lean~4 declarations.}
+  \label{tab:lean-map}
+\end{table}
+
+\paragraph{Trust base and mechanical verification.}
+The entire development builds with zero errors and zero warnings under \texttt{lake build --wfail}, contains zero \texttt{sorry}, zero \texttt{admit}, zero custom axioms, and zero \texttt{native\_decide}. Running \texttt{\#print axioms} on all nine theorems reports strictly Lean's three standard foundations (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). We verified all nine declarations locally against \leanmod{Challenge.lean} via multi-kernel \texttt{lake comparator --paranoid} across six independent type-checking kernels (\texttt{Lean paranoid}, \texttt{lean4lean}, \texttt{nanoda}, \texttt{con-leche}, \texttt{con-ron}, and \texttt{Lean default}), including the four compiler-synthesized \texttt{by omega} proof-obligation helpers listed in \leanmod{comparator.json}.
+
+\paragraph{Methodology and AI attribution.}
+\ifanonymous
+  Problem formulation, theorem specification, literature alignment, and final technical review were led by the author, using AI-assisted Lean~4 proving and audit tools under author direction to explore proof strategies, draft formal proofs, and cross-check edge cases. Every theorem is independently verified by the Lean~4 kernel and multi-kernel Comparator. Code and verification artifacts will be linked upon de-anonymization.
+\else
+  Problem formulation, theorem specification, literature alignment, and final technical review were led by Saurabh Kumar, using AI-assisted Lean~4 proving and audit tools (Antigravity / Gemini and Claude Code / Opus) under author direction to explore proof strategies, draft formal proofs, and cross-check edge cases. Every theorem is independently checked by the Lean~4 kernel and multi-kernel Comparator. The complete formalization is publicly archived at \url{https://github.com/sorukumar/quotient-rho-mixing-lean}.
+\fi
+
+\section{Scope Boundaries, Modeling Assumptions, and Open Problems}
+\label{sec:scope}
+
+Five explicit boundaries separate the machine-checked statements from practical implementation heuristics and open problems:
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Concrete constant in $k = \Theta(m \ln r)$:} While \Cref{thm:basic-rho}(2) attains the sharp asymptotic scaling $k = \Theta(m \ln r)$ matching Alon--Roichman expansion \cite{AlonRoichman1994}, the explicit finite-$r$ constant is large ($k / (m \ln r) \approx 296\text{--}527$ at $\gamma_0 = 1/6$, e.g., $k = 2^{19}$ at $r \approx 2^{256}, m = 6$). The explicit lower bound therefore targets cryptographic scales rather than small-$r$ parameter tuning.
+  \item \textbf{Per-step $O(\log r)$ field hash cost alongside optimal $O(\sqrt{r/m})$ group operations:} Choosing $L = \lceil \ln r \rceil$ and $M = \Theta(\sqrt{r/m}/\ln r)$ achieves optimal $O(\sqrt{r/m})$ total group operations---counting both walk additions and Shamir-trick multi-scalar trail initializations---with zero extra logarithmic factor. Evaluating the degree-$(t-1)$ polynomial hash over $\F_{2^s}$ by Horner's rule adds $O(\log r)$ finite-field multiplications per step (polynomial time per step, with a $22\text{--}44$~KB seed at $256$-bit scales).
+  \item \textbf{Zero-seed fixed public hash (open problem):} Proving $O(\sqrt{r/m})$ collision for a single deterministic zero-seed hash such as $h(u) = \mathrm{rep}(u) \bmod k$ (randomness solely in starting points) remains open even on plain $\Zr$ without a quotient. \Cref{thm:basic-rho,thm:dp-rho} analyze a standard-model randomized algorithm whose $O(\log^2 r)$-bit seed is sampled once at startup and shared across all $M$ trails.
+  \item \textbf{Constant-$k = O(1)$ quotient expansion (open conjecture):} Proving an $r$-independent spectral gap at constant $k = O(1)$ is provably beyond $\lCay(R)$ (Dirichlet's pigeonhole principle forces $\lCay(R) \ge 1 - O(r^{-2/k})$) and beyond Chung--Diaconis--Graham convolution \cite{ChungDiaconisGraham1987} because state-dependent $\Lambda$-twists break linear unrolling; it remains outside the formal suite.
+  \item \textbf{Abstract prime-order group and lookahead scope:} All nine theorems work on the prime-order cyclic group $(\Zr, +)$ rather than Weierstrass curve coordinates; finite-$r$ convergence rates of discrete $\min$-rep to the continuum operator $K_p$ of \Cref{thm:ramp}(1) and non-asymptotic single-walk survival bounds under $L_0 \ge 2$ lookahead remain outside scope.
+\end{enumerate}
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

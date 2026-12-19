@@ -111,19 +111,23 @@ sources:
       (v) universal fruitless `2l`-cycle algebraic identities, M3 exact
       lumpability/reversibility paired with `m`-fold 2-cycle and `m^2`-fold
       4-cycle traps, and memoryless single-walk survival ceilings (Theorem 5);
-      (vi) explicit `GF(2^s)` `t`-wise independent polynomial hash construction
-      and exact `q`-trail trajectory law equivalence to a random oracle for
+      (vi) explicit `GF(2^s)` balanced-projection embedding, the classical
+      Wegman-Carter (1981) degree-`(t - 1)` polynomial `t`-wise independence
+      stepping-stone composed with balanced projection, and the new exact
+      `q`-trail trajectory law equivalence to a random oracle for
       `q*(L - 1) <= t` including coalescing trajectories (Theorem 6);
       (vii) Hilbert-Schmidt trace bound `||T||_HS^2 <= alpha_r * r / k - 1`,
       finite-`r` trail self-collision bound `eta_ub(L)`, `B`-truncation
       heavy-set bound, and Bonferroni double-intersection bound (Theorem 7);
       (viii) standard-model multi-trail quotient Pollard-rho Paley-Zygmund
-      collision bound with explicit `O(log^2 r)`-bit seed, Hoeffding
-      without-replacement `k = Theta(m ln r)` instantiation, and exact `1 - 1/r`
-      discrete-log recovery (Theorem 8); and
-      (ix) standard-model distinguished-point quotient Pollard-rho with a
-      2-wise independent affine DP predicate, exact expected storage, and exact
-      `1 - 1/r` recovery (Theorem 9).
+      collision bound with explicit `O(log^2 r)`-bit seed, exponential tail
+      concentration on `lambda_Cay(R)` over injective nonzero addends giving
+      `gamma < gamma_0` at `k = Theta(m ln r)` (proved using Hoeffding's 1963
+      Theorem 4 convexity reduction as an internal lemma in `M4/Hoeffding.lean`),
+      and exact `1 - 1/r` discrete-log recovery (Theorem 8); and
+      (ix) standard-model distinguished-point quotient Pollard-rho using a
+      2-wise independent Wegman-Carter affine DP predicate, exact expected
+      storage, and exact `1 - 1/r` recovery (Theorem 9).
     author_endorsement: "participated"
   - title: "Probability Inequalities for Sums of Bounded Random Variables"
     authors:
@@ -131,12 +135,15 @@ sources:
     id: "doi:10.1080/01621459.1963.10500830"
     type: "paper"
     location: "Journal of the American Statistical Association 58(301), pp. 13–30 (1963)"
-    relationship: "other"
+    relationship: "background"
     note: >-
-      Theorem 8 formalizes Hoeffding's Theorem 4 (convexity reduction from
-      sampling without replacement to i.i.d. sampling with replacement) to
-      establish the exponential tail bound on `lambda_Cay(R)` over injective
-      nonzero addend tuples `R : Fin k -> ZMod r` at `k = Theta(m ln r)`.
+      Background probability inequality whose Theorem 4 (convexity reduction
+      from sampling without replacement to i.i.d. sampling with replacement) is
+      proved internally as a supporting lemma in `QuotientRhoMixing/M4/Hoeffding.lean`
+      and applied to establish Theorem 8's new exponential tail bound on
+      `lambda_Cay(R)` over injective nonzero addend tuples `R : Fin k -> ZMod r`
+      at `k = Theta(m ln r)` (Hoeffding's Theorem 4 is not itself a compared
+      declaration in `Challenge.lean`).
     author_endorsement: "not-contacted"
   - title: "A Birthday Paradox for Markov chains with an optimal bound for collision in the Pollard Rho algorithm for discrete logarithm"
     authors:
@@ -234,10 +241,15 @@ sources:
     location: "Journal of Computer and System Sciences 22(3), pp. 265–279 (1981)"
     relationship: "background"
     note: >-
-      Introduced strongly universal (`t`-wise independent) polynomial hash
-      families over finite fields, specialized in Theorems 6, 8, and 9 to
-      `GF(2^s)` polynomial hashes (`t = 4(L - 1)` / `4(2L - 1)`) and 2-wise
-      independent affine DP predicates.
+      Background reference introducing strongly universal (`t`-wise independent)
+      polynomial and affine hash families over finite fields; Theorem 6
+      incorporates the standard degree-`(t - 1)` polynomial `t`-wise
+      independence property (composed with a balanced projection) as a
+      stepping-stone conjunct alongside the new `GF(2^s)` balanced-projection
+      embedding and exact `q`-trail coalescing trajectory equivalence to a
+      random oracle (`q*(L - 1) <= t`), and Theorems 8–9 instantiate `GF(2^s)`
+      polynomial hashes (`t = 4(L - 1)` / `4(2L - 1)`) and 2-wise independent
+      affine DP predicates inside the standard-model quotient Pollard-rho bounds.
     author_endorsement: "not-contacted"
   - title: "Random Cayley graphs and expanders"
     authors:
@@ -508,7 +520,7 @@ alignment:
       lean: "QuotientRhoMixing.obstruction_fruitless_cycles_and_m3_trap"
       module: "QuotientRhoMixing.M2_BiasAndObstructions"
       status: "proved"
-    - source: "Original Theorem 6 (M3: Explicit GF(2^s) t-Wise Independent Polynomial Hash and Exact q-Trail Trajectory Law Equivalence to Random Oracle / Lemma 4.5)"
+    - source: "Original Theorem 6 (M3: Explicit GF(2^s) Balanced Embedding, Wegman-Carter Polynomial t-Wise Independence Stepping-Stone, and Exact q-Trail Coalescing Equivalence to Random Oracle / Lemma 4.5)"
       lean: "QuotientRhoMixing.gf2_poly_twise_indep_and_qtrail_equiv"
       module: "QuotientRhoMixing.M3_BoundedIndepAndTrails"
       status: "proved"
@@ -516,7 +528,7 @@ alignment:
       lean: "QuotientRhoMixing.trail_survival_truncation_and_bonferroni"
       module: "QuotientRhoMixing.M3_BoundedIndepAndTrails"
       status: "proved"
-    - source: "Original Theorem 8 (M4: Standard-Model Multi-Trail Quotient Pollard-Rho Paley-Zygmund Collision Bound [Zero ROM], Hoeffding-Without-Replacement k = Theta(m ln r), and Exact 1 - 1/r Recovery)"
+    - source: "Original Theorem 8 (M4: Standard-Model Multi-Trail Quotient Pollard-Rho Paley-Zygmund Collision Bound [Zero ROM], Without-Replacement lambda_Cay Concentration at k = Theta(m ln r) via Internal Hoeffding Thm 4 Lemma, and Exact 1 - 1/r Recovery)"
       lean: "QuotientRhoMixing.standard_model_multitrail_quotient_rho"
       module: "QuotientRhoMixing.M4_StandardModelCollision"
       status: "proved"

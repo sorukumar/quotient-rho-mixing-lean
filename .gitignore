@@ -9,3 +9,15 @@
 *.dylib
 .DS_Store
 __pycache__/
+
+# LaTeX build intermediates (keep main.tex, references.bib, and .bbl when packaging)
+paper/*.aux
+paper/*.log
+paper/*.blg
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/*_anon.*
+paper/*.pdf
