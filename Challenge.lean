@@ -87,7 +87,7 @@ def dlogRecovers {r k : ℕ} [Fact (Nat.Prime r)] (Λ : Subgroup (ZMod r)ˣ) (re
   let ab₁ := trackedAB Λ rep c e d h (x₁ - d * b₁) b₁ t₁; let ab₂ := trackedAB Λ rep c e d h (x₂ - d * b₂) b₂ t₂
   ab₂.2 ≠ ab₁.2 ∧ (ab₁.1 - ab₂.1) * (ab₂.2 - ab₁.2)⁻¹ = d
 def markovTrailProb {r : ℕ} [NeZero r] (Λ : Subgroup (ZMod r)ˣ) (P : Matrix (Orb r Λ) (Orb r Λ) ℝ) {L : ℕ} (y : Fin L → Orb r Λ) : ℝ :=
-  if hL : 0 < L then muOrb Λ (y ⟨0, hL⟩) * ∏ t : Fin (L - 1), P (y ⟨t.val, by omega⟩) (y ⟨t.val + 1, by omega⟩) else 1
+  if hL : 0 < L then muOrb Λ (y ⟨0, hL⟩) * ∏ t : Fin (L - 1), P (y ⟨t.val, Nat.lt_of_lt_of_le t.isLt (Nat.sub_le L 1)⟩) (y ⟨t.val + 1, Nat.add_lt_of_lt_sub t.isLt⟩) else 1
 def nuBar {r : ℕ} [NeZero r] (Λ : Subgroup (ZMod r)ˣ) (P : Matrix (Orb r Λ) (Orb r Λ) ℝ) (L : ℕ) (u : Orb r Λ) : ℝ :=
   (∑ t : Fin L, (P ^ t.val).vecMul (muOrb Λ) u) / (L : ℝ)
 def etaUB (r m k L : ℕ) (γ ε : ℝ) : ℝ :=
@@ -176,8 +176,8 @@ theorem min_rep_continuum_ramp_and_zero_indegree :
 theorem obstruction_fruitless_cycles_and_m3_trap {r m k : ℕ} [Fact (Nat.Prime r)]
     (Λ : Subgroup (ZMod r)ˣ) (hm : Fintype.card Λ = m) (hm_even : Even m) (hm2 : 2 ≤ m) (hk : 1 ≤ k) :
     (∀ (ℓ : ℕ) (hℓ : 1 ≤ ℓ) (x₀ a₀ b₀ d : ZMod r) (c e : Fin k → ZMod r) (j : Fin ℓ → Fin k) (lam : Fin (ℓ - 1) → Λ),
-      ∃ tw₀ : Fin ℓ → Λ, (∀ i : Fin (ℓ - 1), tw₀ ⟨i.val, by omega⟩ = lam i) ∧ (∏ i : Fin ℓ, ((tw₀ i : (ZMod r)ˣ) : ZMod r)) = -1 ∧
-        let tw (t : ℕ) := (tw₀ ⟨t % ℓ, Nat.mod_lt t (by omega)⟩ : (ZMod r)ˣ); let idx (t : ℕ) := j ⟨t % ℓ, Nat.mod_lt t (by omega)⟩
+      ∃ tw₀ : Fin ℓ → Λ, (∀ i : Fin (ℓ - 1), tw₀ ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le ℓ 1)⟩ = lam i) ∧ (∏ i : Fin ℓ, ((tw₀ i : (ZMod r)ˣ) : ZMod r)) = -1 ∧
+        let tw (t : ℕ) := (tw₀ ⟨t % ℓ, Nat.mod_lt t (Nat.lt_of_lt_of_le Nat.zero_lt_one hℓ)⟩ : (ZMod r)ˣ); let idx (t : ℕ) := j ⟨t % ℓ, Nat.mod_lt t (Nat.lt_of_lt_of_le Nat.zero_lt_one hℓ)⟩
         twistedWalk (fun t => c (idx t) + d * e (idx t)) tw x₀ (2 * ℓ) = x₀ ∧
         twistedWalk (fun t => c (idx t)) tw a₀ (2 * ℓ) = a₀ ∧ twistedWalk (fun t => e (idx t)) tw b₀ (2 * ℓ) = b₀) ∧
     (∀ (R : Fin k → ZMod r), (∀ g : Λ, ∃ σ : Equiv.Perm (Fin k), ∀ i, R (σ i) = mulUnit g (R i)) →

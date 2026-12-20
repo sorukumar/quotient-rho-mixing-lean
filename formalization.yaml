@@ -78,9 +78,13 @@ project:
     tuning; (ii) while total group operations (walk additions and Shamir-trick
     trail starts) are optimal `O(sqrt(r/m))` with zero extra log factor,
     evaluating the degree-`O(log r)` polynomial hash over `GF(2^s)` carries an
-    `O(log r)` per-step finite-field arithmetic overhead; and (iii) the
-    zero-seed fixed public hash problem and constant-`k = O(1)` quotient
-    expansion remain open problems outside the formal suite.
+    `O(log r)` per-step finite-field arithmetic overhead; (iii) storing
+    `M = Theta(sqrt(r/m)/ln r)` short trails (or ~1 DP per trail) incurs
+    `O~(sqrt(r/m))` memory rather than `O(1)` space (trading memory for
+    standard-model `O(log^2 r)`-bit derandomization, comparable to
+    deterministic BSGS while remaining parallelizable via short DP trails);
+    and (iv) the zero-seed fixed public hash problem and constant-`k = O(1)`
+    quotient expansion remain open problems outside the formal suite.
   authors:
     - "Saurabh Kumar"
   responsible_maintainers:
@@ -475,7 +479,12 @@ fidelity:
     small `r`; furthermore, Horner evaluation of the degree-`O(log r)`
     polynomial hash over `GF(2^s)` incurs an `O(log r)` per-step finite-field
     arithmetic overhead alongside the `O(sqrt(r/m))` group-operation count.
-    (5) Zero-seed fixed public hashes (e.g., `h(u) = rep(u) mod k`),
+    (5) Because short trails `L = Theta(ln r)` force launching
+    `M = Theta(sqrt(r/m)/ln r)` trails, Theorems 8–9 store
+    `Theta(sqrt(r/m)/ln r)` endpoints/distinguished points (`O~(sqrt(r/m))`
+    space rather than `O(1)` memory, a memory footprint comparable to
+    Baby-Step Giant-Step while remaining embarrassingly parallel without ROM).
+    (6) Zero-seed fixed public hashes (e.g., `h(u) = rep(u) mod k`),
     constant-`k = O(1)` quotient expansion, and non-asymptotic single-walk
     trapping rates under `L_0 >= 2` lookahead remain open problems/conjectures
     outside the formal suite.
@@ -491,10 +500,8 @@ review:
     Comparator (`lake comparator --config comparator.json --paranoid
     --inadvisably-no-sandbox`) across all six kernels (`Lean paranoid`,
     `lean4lean`, `nanoda`, `con-leche`, `con-ron`, `Lean default`: `Your
-    solution is okay!`) covering all nine theorems plus the four
-    compiler-generated `by omega` `Prop` bound obligations from unchanged
-    `Challenge.lean` (separate from Palomar Registry's recorded sandboxed
-    verification).
+    solution is okay!`) covering all nine compared declarations cleanly
+    (separate from Palomar Registry's recorded sandboxed verification).
 
 alignment:
   namespace: "QuotientRhoMixing"

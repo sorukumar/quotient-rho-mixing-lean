@@ -10,12 +10,12 @@
     "QuotientRhoMixing.gf2_poly_twise_indep_and_qtrail_equiv",
     "QuotientRhoMixing.trail_survival_truncation_and_bonferroni",
     "QuotientRhoMixing.standard_model_multitrail_quotient_rho",
-    "QuotientRhoMixing.standard_model_dp_quotient_rho",
-    "QuotientRhoMixing.markovTrailProb._proof_2",
-    "QuotientRhoMixing.markovTrailProb._proof_4",
-    "QuotientRhoMixing.obstruction_fruitless_cycles_and_m3_trap._proof_4",
-    "QuotientRhoMixing.obstruction_fruitless_cycles_and_m3_trap._proof_6"
+    "QuotientRhoMixing.standard_model_dp_quotient_rho"
   ],
   "definition_names": [],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
 }

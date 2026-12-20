@@ -49,14 +49,15 @@ The explicit finite-$r$ inequalities in Theorems 8 and 9 are non-vacuous across 
 
 ## Scope & Honest Modeling Boundaries
 
-Three concrete scope boundaries should be read alongside the asymptotic statements:
+Four concrete scope boundaries should be read alongside the asymptotic statements:
 
 1. **Large Concrete Constant in $k = \Theta(m \ln r)$:** Theorem 8 settles the addend-table scaling at the sharp asymptotic order $k = \Theta(m \ln r)$ (matching Alon–Roichman expansion up to a constant factor), but the explicit finite-$r$ constant is large ($k / (m \ln r) \approx 296\text{–}527$ at $\gamma_0 = 1/6$, e.g., $k = 2^{19}$ at $r \approx 2^{256}, m = 6$). Consequently, the explicit lower bound is weak at small $r$ and should be read as an asymptotic/cryptographic-scale theorem rather than a small-$r$ parameter prescription.
 2. **Per-Step $O(\log r)$ Hash Arithmetic Overhead vs. Optimal $O(\sqrt{r/m})$ Group Operations:** With $L = \lceil \ln r \rceil$ and $M = \Theta(\sqrt{r/m}/\ln r)$, total **elliptic-curve group operations**—counting *both* walk additions and Shamir-trick trail initializations—are strictly $O(\sqrt{r/m})$ with zero extra logarithmic factor. However, evaluating the explicit degree-$(4L - 5)$ (or $(8L - 5)$ in DP mode) polynomial hash over $\mathbb{F}_{2^s}$ by Horner's rule requires $O(\log r)$ finite-field multiplications per step (polynomial time per step, completely in the standard model, with an $O(\log^2 r)$-bit seed of $\approx 22\text{–}44\text{ KB}$ at 256-bit curves).
-3. **Open Problems Quarantined Outside the Formal Suite:** Two deep questions remain open and are deliberately excluded from `Challenge.lean`:
+3. **Memory Tradeoff vs. Baby-Step Giant-Step ($\tilde{O}(\sqrt{r/m})$ Storage):** Short trails $L = \Theta(\ln r)$ force $M = \Theta(\sqrt{r/m}/\ln r)$ trails and $\Theta(\sqrt{r/m}/\ln r) = \tilde{O}(\sqrt{r/m})$ stored distinguished points (Theorem 9) rather than $O(1)$-memory Pollard-$\rho$ (comparable in memory order to deterministic BSGS, trading space for an explicit $O(\log^2 r)$-bit standard-model seed and short parallel trails).
+4. **Open Problems Quarantined Outside the Formal Suite:** Two deep questions remain open and are deliberately excluded from `Challenge.lean`:
    - **Zero-seed fixed public hash:** Proving $O(\sqrt{r/m})$ collision for a single deterministic zero-seed hash such as $h(u) = \mathrm{rep}(u) \bmod k$ (randomness only in trail starts) remains open—as it is even on plain $\mathbb{Z}/r\mathbb{Z}$ without any quotient. Theorems 8–9 formalize a standard-model *randomized* algorithm whose $O(\log^2 r)$-bit hash seed is sampled once at startup and fixed deterministically across all $M$ trails.
    - **Constant-$k = O(1)$ quotient expansion:** Proving a uniform $\Theta(1)$ spectral gap at fixed $k = O(1)$ independent of $r$ is provably beyond $\lambda_{\mathrm{Cay}}(R)$ (by Dirichlet pigeonhole) and beyond Chung–Diaconis–Graham convolution (state-dependent $\mu_m$ twists break linear unrolling), and remains an open conjecture.
-4. **Abstract Cyclic Group Model & Lookahead Rates:** All theorems operate on the prime-order cyclic group $(\mathbb{Z}/r\mathbb{Z}, +)$ (`[Fact (Nat.Prime r)]`) rather than Weierstrass curve coordinates, and non-asymptotic single-walk trapping bounds under $L_0 \ge 2$ lookahead are outside scope (bypassed by the memoryless multi-trail design).
+5. **Abstract Cyclic Group Model & Lookahead Rates:** All theorems operate on the prime-order cyclic group $(\mathbb{Z}/r\mathbb{Z}, +)$ (`[Fact (Nat.Prime r)]`) rather than Weierstrass curve coordinates, and non-asymptotic single-walk trapping bounds under $L_0 \ge 2$ lookahead are outside scope (bypassed by the memoryless multi-trail design).
 
 ---
 
@@ -89,7 +90,7 @@ lake build --wfail
 lake comparator --config comparator.json --paranoid --inadvisably-no-sandbox
 ```
 
-Local verification confirms 0 errors and 0 warnings across all 22 Lean modules, zero `sorry`/`admit`/`native_decide`, axiom footprint strictly `[propext, Classical.choice, Quot.sound]` on all nine compared declarations, and `Your solution is okay!` across all six paranoid Comparator kernels (`Lean paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`, `Lean default`) on all nine theorems via `comparator.json` (separate from any Palomar Registry sandboxed verification). Alongside the nine main theorems, `comparator.json` lists the four compiler-synthesized `by omega` `Prop` bound obligations (`markovTrailProb._proof_2`, `markovTrailProb._proof_4`, `obstruction_fruitless_cycles_and_m3_trap._proof_4`, `obstruction_fruitless_cycles_and_m3_trap._proof_6`) so that exact statement equality, axiom purity, and 6-kernel soundness are verified under proof irrelevance across Lean 4.35's module-qualified `_private.<Module>.0.*` `omega` helpers without modifying frozen `Challenge.lean`.
+Local verification confirms 0 errors and 0 warnings across all 22 Lean modules, zero `sorry`/`admit`/`native_decide`, axiom footprint strictly `[propext, Classical.choice, Quot.sound]` on all nine compared declarations, and `Your solution is okay!` across all six paranoid Comparator kernels (`Lean paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`, `Lean default`) on all nine theorems via `comparator.json` (separate from any Palomar Registry sandboxed verification).
 
 ---
 

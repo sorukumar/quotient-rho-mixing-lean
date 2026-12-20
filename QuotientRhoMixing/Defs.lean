@@ -85,7 +85,7 @@ def dlogRecovers {r k : ℕ} [Fact (Nat.Prime r)] (Λ : Subgroup (ZMod r)ˣ) (re
   let ab₁ := trackedAB Λ rep c e d h (x₁ - d * b₁) b₁ t₁; let ab₂ := trackedAB Λ rep c e d h (x₂ - d * b₂) b₂ t₂
   ab₂.2 ≠ ab₁.2 ∧ (ab₁.1 - ab₂.1) * (ab₂.2 - ab₁.2)⁻¹ = d
 def markovTrailProb {r : ℕ} [NeZero r] (Λ : Subgroup (ZMod r)ˣ) (P : Matrix (Orb r Λ) (Orb r Λ) ℝ) {L : ℕ} (y : Fin L → Orb r Λ) : ℝ :=
-  if hL : 0 < L then muOrb Λ (y ⟨0, hL⟩) * ∏ t : Fin (L - 1), P (y ⟨t.val, by omega⟩) (y ⟨t.val + 1, by omega⟩) else 1
+  if hL : 0 < L then muOrb Λ (y ⟨0, hL⟩) * ∏ t : Fin (L - 1), P (y ⟨t.val, Nat.lt_of_lt_of_le t.isLt (Nat.sub_le L 1)⟩) (y ⟨t.val + 1, Nat.add_lt_of_lt_sub t.isLt⟩) else 1
 def nuBar {r : ℕ} [NeZero r] (Λ : Subgroup (ZMod r)ˣ) (P : Matrix (Orb r Λ) (Orb r Λ) ℝ) (L : ℕ) (u : Orb r Λ) : ℝ :=
   (∑ t : Fin L, (P ^ t.val).vecMul (muOrb Λ) u) / (L : ℝ)
 def etaUB (r m k L : ℕ) (γ ε : ℝ) : ℝ :=
