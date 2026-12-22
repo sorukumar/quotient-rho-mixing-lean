@@ -1,9 +1,26 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
 \begin{thebibliography}{KMPT10}
 
 \bibitem[AR94]{AlonRoichman1994}
 Noga Alon and Yuval Roichman.
 \newblock Random {C}ayley graphs and expanders.
 \newblock {\em Random Structures \& Algorithms}, 5(2):271--284, 1994.
+
+\bibitem[BBB{\etalchar{+}}09]{BaileyBB+09}
+Daniel~V. Bailey, Lejla Batina, Daniel~J. Bernstein, Peter Birkner, Joppe~W.
+  Bos, Hsieh-Chung Chen, Chen-Mou Cheng, Gauthier {Van Damme}, Giacomo {de
+  Meulenaer}, Luis~J. {Dominguez Perez}, Junfeng Fan, Tim G{\"u}neysu, Frank~K.
+  G{\"u}rkaynak, Thorsten Kleinjung, Tanja Lange, Nele Mentens, Ruben
+  Niederhagen, Christof Paar, Francesco Regazzoni, Peter Schwabe, Leif Uhsadel,
+  Anthony {Van Herrewege}, and Bo-Yin Yang.
+\newblock Breaking {ECC2K-130}.
+\newblock IACR Cryptology ePrint Archive 2009/541, 2009.
+
+\bibitem[BG08]{BourgainGamburd08}
+Jean Bourgain and Alex Gamburd.
+\newblock Uniform expansion bounds for {C}ayley graphs of
+  {$\mathrm{SL}_2(\mathbb{F}_p)$}.
+\newblock {\em Annals of Mathematics}, 167(2):625--642, 2008.
 
 \bibitem[BKL10]{BosKleinjungLenstra2010}
 Joppe~W. Bos, Thorsten Kleinjung, and Arjen~K. Lenstra.
@@ -12,10 +29,29 @@ Joppe~W. Bos, Thorsten Kleinjung, and Arjen~K. Lenstra.
   6197 of {\em Lecture Notes in Computer Science}, pages 66--82. Springer,
   2010.
 
+\bibitem[BLS11]{BernsteinLangeSchwabe11}
+Daniel~J. Bernstein, Tanja Lange, and Peter Schwabe.
+\newblock On the correct use of the negation map in the {P}ollard rho method.
+\newblock In {\em Public Key Cryptography -- {PKC} 2011}, volume 6571 of {\em
+  Lecture Notes in Computer Science}, pages 128--146. Springer, 2011.
+\newblock IACR Cryptology ePrint Archive 2011/003.
+
 \bibitem[CDG87]{ChungDiaconisGraham1987}
 F.~R.~K. Chung, Persi Diaconis, and R.~L. Graham.
 \newblock Random walks arising in random number generation.
 \newblock {\em The Annals of Probability}, 15(3):1148--1165, 1987.
+
+\bibitem[dMU21]{deMouraUllrich21}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean} 4 theorem prover and programming language.
+\newblock In {\em Automated Deduction -- {CADE} 28}, volume 12699 of {\em
+  Lecture Notes in Computer Science}, pages 625--635. Springer, 2021.
+
+\bibitem[Fil91]{Fill91}
+James~Allen Fill.
+\newblock Eigenvalue bounds on convergence to stationarity for nonreversible
+  {M}arkov chains, with an application to the exclusion process.
+\newblock {\em The Annals of Applied Probability}, 1(1):62--87, 1991.
 
 \bibitem[GLV00]{GallantLambertVanstone2000}
 Robert~P. Gallant, Robert~J. Lambert, and Scott~A. Vanstone.
@@ -35,10 +71,59 @@ Jeong~Han Kim, Ravi Montenegro, Yuval Peres, and Prasad Tetali.
   collision in the {P}ollard {R}ho algorithm for discrete logarithm.
 \newblock {\em The Annals of Applied Probability}, 20(2):495--521, 2010.
 
+\bibitem[LPW17]{LevinPeresWilmer17}
+David~A. Levin, Yuval Peres, and Elizabeth~L. Wilmer.
+\newblock {\em Markov Chains and Mixing Times}.
+\newblock American Mathematical Society, Providence, RI, 2nd edition, 2017.
+
+\bibitem[{Mat}20]{mathlib20}
+{Mathlib Community}.
+\newblock The {Lean} mathematical library.
+\newblock In {\em Proceedings of the 9th {ACM} {SIGPLAN} International
+  Conference on Certified Programs and Proofs ({CPP} 2020)}, pages 367--381.
+  ACM, 2020.
+
+\bibitem[MV06]{MillerVenkatesan06}
+Stephen~D. Miller and Ramarathnam Venkatesan.
+\newblock Spectral analysis of {P}ollard rho collisions.
+\newblock In {\em Algorithmic Number Theory (ANTS-VII)}, volume 4076 of {\em
+  Lecture Notes in Computer Science}, pages 573--581. Springer, 2006.
+\newblock arXiv:math/0603727.
+
+\bibitem[MV09]{MillerVenkatesan09}
+Stephen~D. Miller and Ramarathnam Venkatesan.
+\newblock Non-degeneracy of {P}ollard rho collisions.
+\newblock {\em International Mathematics Research Notices}, 2009(1):1--10,
+  2009.
+\newblock arXiv:0808.0469.
+
 \bibitem[Pol78]{Pollard1978}
 John~M. Pollard.
 \newblock Monte {C}arlo methods for index computation ($\bmod\, p$).
 \newblock {\em Mathematics of Computation}, 32(143):918--924, 1978.
+
+\bibitem[Sha71]{Shanks71}
+Daniel Shanks.
+\newblock Class number, a theory of factorization, and genera.
+\newblock In {\em 1969 Number Theory Institute}, volume~20 of {\em Proceedings
+  of Symposia in Pure Mathematics}, pages 415--440. American Mathematical
+  Society, 1971.
+
+\bibitem[Str64]{Straus64}
+Ernst~G. Straus.
+\newblock Addition chains of vectors (problem 5125).
+\newblock {\em The American Mathematical Monthly}, 71(7):806--808, 1964.
+
+\bibitem[Tes98]{Teske1998}
+Edlyn Teske.
+\newblock Speeding up {P}ollard's rho method for computing discrete logarithms.
+\newblock In {\em Algorithmic Number Theory (ANTS-III)}, volume 1423 of {\em
+  Lecture Notes in Computer Science}, pages 541--554. Springer, 1998.
+
+\bibitem[Tes01]{Teske2001}
+Edlyn Teske.
+\newblock On random walks for {P}ollard's rho method.
+\newblock {\em Mathematics of Computation}, 70(234):809--825, 2001.
 
 \bibitem[vOW99]{vanOorschotWiener1999}
 Paul~C. van Oorschot and Michael~J. Wiener.
