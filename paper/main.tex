@@ -94,7 +94,7 @@ Discrete-logarithm search on elliptic curves with efficiently computable automor
 
 The quotient kernel $P$ is non-reversible and section-dependent, and canonicalized addends force $\pi([0]) = 0$, so bounds that divide by $\pi_{\min}$ do not apply. We prove instead a section-free contraction $\|Q_0 P Q_0\|_{L^2(\muorb)} \le \sqrt{m}\,\lCay(R)$ for every section. The stationary law is then explicit: normalized minimal representatives carry density $\rho_p(u) = 1 + (2p - 1)(2u - 1)$, where $p$ is the fraction of addends inside $\mathrm{range}(\rep)$. At $p = 1$ this gives $\rho_1(u) = 2u$, bias $1/4$ and $\kappa = 4/3$, so canonicalizing addends cuts the birthday bound by $13.4\%$.
 
-Finally, $M = \Theta(\sqrt{r/m}/\ln r)$ trails of length $\lceil \ln r \rceil$ need only $O(\log r)$-wise independence, so an $\F_{2^s}$ polynomial hash with an $O(\log^2 r)$-bit hash seed reproduces the oracle exactly. At $r \approx 2^{256}$, $m = 6$, collision probability is at least $0.87$ after $\approx 13\sqrt{r/m}$ group operations. All nine theorems are machine-checked in Lean~4.
+Finally, $M = \Theta(\sqrt{r/m}/\ln r)$ trails of length $\lceil \ln r \rceil$ need only $O(\log r)$-wise independence, so an $\F_{2^s}$ polynomial hash with an $O(\log^2 r)$-bit hash seed reproduces the oracle exactly. At $r \approx 2^{256}$, $m = 6$, collision probability is at least $0.87$ after $\approx 13\sqrt{r/m}$ group operations. All main results are machine-checked in Lean~4 (bundled as nine declarations).
 \end{abstract}
 
 \noindent\textbf{Keywords:} Pollard-$\rho$ algorithm, elliptic-curve discrete logarithm problem, automorphism quotient, non-reversible Markov chains, standard model, $t$-wise independence, distinguished points, formal verification, Lean~4.\\
@@ -133,7 +133,7 @@ We make no claim to improve practical ECDLP attacks. Our aim is to place the $\s
 \emph{Randomness.} The seed we eliminate and the randomness we keep are different objects. A uniform random oracle on $S$ is a modeling fiction with no realization: it has $|S|\log_2 k$ bits of entropy and cannot be sampled, stored, or shipped. Uniform random starting points are an ordinary resource that every parallel implementation already consumes, one per trail. Our algorithm uses $O(\log^2 r)$ bits of \emph{hash seed}---a single degree-$O(\log r)$ polynomial---plus $\Theta(m \log^2 r)$ bits of addend table and $\Theta(\sqrt{r/m})$ bits of starting points. Removing the oracle while retaining random starts is exactly the step we claim; we do not claim to have derandomized the algorithm, and \Cref{tab:resources} reports every one of these costs.
 
 \paragraph{Contributions.}
-We prove nine self-contained theorems, each completely formalized in Lean~4 and Mathlib under the three standard axioms (\Cref{tab:lean-map}). In the paper they are stated as twenty-four single-idea results.
+The main results are presented as fifteen theorems, nine propositions, and one corollary; twenty-three of these (all except \Cref{prop:addend-law} and the asymptotic birthday interpretation of \Cref{cor:p1}), together with all nine supporting lemmas, are formalized in Lean~4 and Mathlib under the three standard axioms as nine bundled declarations (\Cref{tab:lean-map}).
 
 \begin{itemize}[leftmargin=*,itemsep=3pt]
   \item \textbf{A section-free spectral theory for the quotient kernel (\Cref{sec:spectral}).} We factor $P$ through orbit symmetrization, section weighting, and the lifted Cayley operator on $\Zr$ (\Cref{thm:op-factorization}); derive the identity $Q_0 P^t = (Q_0 P Q_0)^t$, which removes $\pi$ from every subsequent power estimate (\Cref{prop:power-identity}); and obtain the contraction $\|(Q_0 P Q_0) f\|_{\muorb} \le \gamma\|f\|_{\muorb}$ with $\gamma = \sqrt{m}\,\lCay(R)$ independent of the section (\Cref{thm:contraction}). Whenever $\gamma < 1$ this yields unique stationarity, TV and entrywise mixing, $\sqrt{\chi^2(\pi \| \muorb)} \le \varepsilon := \sqrt{1 - 1/m}\,\gamma/(1 - \gamma)$, and the bound $\|\nu_t/\muorb - 1\|_{\muorb} \le \varepsilon$ for \emph{every} $t \ge 0$, so one may initialize at $\muorb$ instead of $\pi$ (\Cref{thm:mixing}).
@@ -676,7 +676,7 @@ Throughout this section $r$ is prime, $m = |\Lambda| \ge 2$ is even and $k \ge 1
 \end{remark}
 
 % =========================================================================
-\section{Bounded Independence from an \texorpdfstring{$O(\log^2 r)$}{O(log^2 r)}-Bit Hash Seed}
+\section{Bounded Independence from an \texorpdfstring{$O(\log^2 r)$}{O(log2 r)}-Bit Hash Seed}
 \label{sec:indep}
 % =========================================================================
 
@@ -1049,7 +1049,7 @@ For $r \in \{2003, 10007\}$ and $m = 2$ ($\Lambda = \{\pm 1\}$) with the minimal
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_ramp.pdf}
-  \caption{Finite-$r$ validation of the minimal-representative stationary ramp law (\Cref{thm:ramp,cor:p1}). Left: exact stationary density $\pi/\muorb$ of the finite-$r$ quotient kernel ($r = 10007$, $m = 2$, $k = 32$ and $128$) against the continuum prediction $\rho_p(u) = 1 + (2p-1)(2u-1)$. Right: empirical versus predicted collision factor $\kappa$ and total-variation bias across $(r, k, p)$.}
+  \caption{Finite-$r$ validation of the minimal-representative stationary ramp law (\Cref{thm:ramp,cor:p1}). Left: exact stationary density $\pi/\muorb$ of the finite-$r$ quotient kernel ($r = 10007$, $m = 2$, $k = 128$) against the continuum prediction $\rho_p(u) = 1 + (2p-1)(2u-1)$. Right: empirical versus predicted collision factor $\kappa$ and total-variation bias across $(r, k, p)$.}
   \label{fig:ramp}
 \end{figure}
 
@@ -1102,10 +1102,10 @@ Resolving \Cref{conj:sqrtm} with $C$ close to $1$ would reduce the addend count 
 \begin{table}[t]
   \centering
   \scriptsize
-  \setlength{\tabcolsep}{2.4pt}
+  \setlength{\tabcolsep}{1.8pt}
   \begin{tabular}{@{}rrlrrrrrrrrrrr@{}}
     \toprule
-    Scale $r$ & $m$ & Mode & $k$ & $L$ & $t$ & $M$ & Seed & $\rho_{\mathrm{low}}$ & $\mathcal{E}_{\mathrm{triple}}$ & $\mathcal{E}_{\mathrm{coal}}$ & $E_{\mathrm{cov}}$ & $\mathrm{PZ}_{\mathrm{lb}}$ & Rec.\ LB \\
+    Scale $r$ & $m$ & Mode & $k$ & $L$ & $t$ & $M$ & Hash seed & $\rho_{\mathrm{low}}$ & $\mathcal{E}_{\mathrm{triple}}$ & $\mathcal{E}_{\mathrm{coal}}$ & $E_{\mathrm{cov}}$ & $\mathrm{PZ}_{\mathrm{lb}}$ & Rec.\ LB \\
     \midrule
     $10^9\,^\dagger$    & $2$ & Basic & $16{,}384$  & $21$  & $80$    & $4.26\times 10^3$  & $0.28$\,KB  & $0.8530$ & $1.36\times 10^1$    & $8.16\times 10^{-1}$  & $1.44\times 10^1$    & $0.6866$ & $\mathbf{0.6866}$ \\
     $10^{12}\,^\dagger$ & $2$ & Basic & $16{,}384$  & $28$  & $108$   & $1.01\times 10^5$  & $0.51$\,KB  & $0.8492$ & $9.09\times 10^{-1}$ & $2.89\times 10^{-3}$  & $9.11\times 10^{-1}$ & $0.8569$ & $\mathbf{0.8569}$ \\
@@ -1164,7 +1164,7 @@ Seven limitations, stated plainly:
 \label{sec:verification}
 % =========================================================================
 
-All mathematical results in \Cref{sec:spectral,sec:ramp,sec:obstructions,sec:indep,sec:concentration,sec:collision} (apart from the two-line TV bridge \Cref{prop:addend-law} and the numerical experiments of \Cref{sec:numerics,sec:concrete}) are mechanized in Lean~4 (\code{v4.35.0} + Mathlib) across $21$ proof and export modules totaling $13{,}706$ lines of code. A separate $286$-line statement-only specification file \code{Challenge.lean} imports only Mathlib and lists the nine bundled theorem signatures with \code{sorry} placeholders (with \code{warn.sorry = false} scoped solely to the \code{Challenge} library in \code{lakefile.toml}) so that the formal statements can be read and compared independently of their proofs. The twenty proof modules in \code{QuotientRhoMixing/} and the export module \code{Solution.lean} contain zero \code{sorry}, zero \code{admit}, zero custom axioms, and zero \code{native\_decide}; all nine proved statements are byte-identical to those in \code{Challenge.lean}. \Cref{tab:lean-map} maps the theorems and propositions of this paper many-to-one onto the nine Lean declarations.
+All mathematical results in \Cref{sec:spectral,sec:ramp,sec:obstructions,sec:indep,sec:concentration,sec:collision} (apart from the two-line TV bridge \Cref{prop:addend-law}, the asymptotic birthday interpretation in \Cref{cor:p1}, and the numerical experiments of \Cref{sec:numerics,sec:concrete}) are mechanized in Lean~4 (\code{v4.35.0} + Mathlib) across $21$ proof and export modules totaling $13{,}706$ lines of code. A separate $286$-line statement-only specification file \code{Challenge.lean} imports only Mathlib and lists the nine bundled theorem signatures with \code{sorry} placeholders (with \code{warn.sorry = false} scoped solely to the \code{Challenge} library in \code{lakefile.toml}) so that the formal statements can be read and compared independently of their proofs. The twenty proof modules in \code{QuotientRhoMixing/} and the export module \code{Solution.lean} contain zero \code{sorry}, zero \code{admit}, zero custom axioms, and zero \code{native\_decide}; all nine proved statements are byte-identical to those in \code{Challenge.lean}. \Cref{tab:lean-map} maps the theorems and propositions of this paper many-to-one onto the nine Lean declarations.
 
 \begin{table}[t]
   \centering
