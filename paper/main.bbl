@@ -8,18 +8,31 @@ Noga Alon and Yuval Roichman.
 
 \bibitem[BBB{\etalchar{+}}09]{BaileyBB+09}
 Daniel~V. Bailey, Lejla Batina, Daniel~J. Bernstein, Peter Birkner, Joppe~W.
-  Bos, Hsieh-Chung Chen, Chen-Mou Cheng, Gauthier {Van Damme}, Giacomo {de
-  Meulenaer}, Luis~J. {Dominguez Perez}, Junfeng Fan, Tim G{\"u}neysu, Frank~K.
-  G{\"u}rkaynak, Thorsten Kleinjung, Tanja Lange, Nele Mentens, Ruben
-  Niederhagen, Christof Paar, Francesco Regazzoni, Peter Schwabe, Leif Uhsadel,
-  Anthony {Van Herrewege}, and Bo-Yin Yang.
+  Bos, Hsieh-Chung Chen, Chen-Mou Cheng, Gauthier Van~Damme, Giacomo
+  de~Meulenaer, Luis~J. Dominguez~Perez, Junfeng Fan, Tim G{\"{u}}neysu,
+  Frank~K. G{\"{u}}rkaynak, Thorsten Kleinjung, Tanja Lange, Nele Mentens,
+  Ruben Niederhagen, Christof Paar, Francesco Regazzoni, Peter Schwabe, Leif
+  Uhsadel, Anthony Van~Herrewege, and Bo-Yin Yang.
 \newblock Breaking {ECC2K-130}.
 \newblock IACR Cryptology ePrint Archive 2009/541, 2009.
+
+\bibitem[BBB{\etalchar{+}}21]{Barbosa2021SoK}
+Manuel Barbosa, Gilles Barthe, Karthik Bhargavan, Bruno Blanchet, Cas Cremers,
+  Kevin Liao, and Bryan Parno.
+\newblock {SoK}: Computer-aided cryptography.
+\newblock In {\em 2021 IEEE Symposium on Security and Privacy (SP)}, pages
+  777--795. IEEE, 2021.
+
+\bibitem[BDJ14]{BosDudeanuJetchev2014}
+Joppe~W. Bos, Alina Dudeanu, and Dimitar Jetchev.
+\newblock Collision bounds for the additive {P}ollard {R}ho algorithm for
+  solving discrete logarithms.
+\newblock {\em Journal of Mathematical Cryptology}, 8(1):71--92, 2014.
 
 \bibitem[BG08]{BourgainGamburd08}
 Jean Bourgain and Alex Gamburd.
 \newblock Uniform expansion bounds for {C}ayley graphs of
-  {$\mathrm{SL}_2(\mathbb{F}_p)$}.
+  $\mathrm{SL}_2(\mathbb{F}_p)$.
 \newblock {\em Annals of Mathematics}, 167(2):625--642, 2008.
 
 \bibitem[BKL10]{BosKleinjungLenstra2010}
@@ -29,10 +42,17 @@ Joppe~W. Bos, Thorsten Kleinjung, and Arjen~K. Lenstra.
   6197 of {\em Lecture Notes in Computer Science}, pages 66--82. Springer,
   2010.
 
+\bibitem[BL13]{BernsteinLange2013}
+Daniel~J. Bernstein and Tanja Lange.
+\newblock Two grumpy giants and a baby.
+\newblock In {\em Proceedings of the Tenth Algorithmic Number Theory Symposium
+  (ANTS X)}, volume~1 of {\em The Open Book Series}, pages 87--111.
+  Mathematical Sciences Publishers, 2013.
+
 \bibitem[BLS11]{BernsteinLangeSchwabe11}
 Daniel~J. Bernstein, Tanja Lange, and Peter Schwabe.
 \newblock On the correct use of the negation map in the {P}ollard rho method.
-\newblock In {\em Public Key Cryptography -- {PKC} 2011}, volume 6571 of {\em
+\newblock In {\em Public Key Cryptography -- PKC 2011}, volume 6571 of {\em
   Lecture Notes in Computer Science}, pages 128--146. Springer, 2011.
 \newblock IACR Cryptology ePrint Archive 2011/003.
 
@@ -41,11 +61,23 @@ F.~R.~K. Chung, Persi Diaconis, and R.~L. Graham.
 \newblock Random walks arising in random number generation.
 \newblock {\em The Annals of Probability}, 15(3):1148--1165, 1987.
 
+\bibitem[CW79]{CarterWegman1979}
+J.~Lawrence Carter and Mark~N. Wegman.
+\newblock Universal classes of hash functions.
+\newblock {\em Journal of Computer and System Sciences}, 18(2):143--154, 1979.
+
+\bibitem[DGM99]{DuursmaGaudryMorain1999}
+Iwan Duursma, Pierrick Gaudry, and Fran{\c{c}}ois Morain.
+\newblock Speeding up the discrete log computation on curves with
+  automorphisms.
+\newblock In {\em Advances in Cryptology -- ASIACRYPT '99}, volume 1716 of {\em
+  Lecture Notes in Computer Science}, pages 103--121. Springer, 1999.
+
 \bibitem[dMU21]{deMouraUllrich21}
 Leonardo de~Moura and Sebastian Ullrich.
-\newblock The {Lean} 4 theorem prover and programming language.
-\newblock In {\em Automated Deduction -- {CADE} 28}, volume 12699 of {\em
-  Lecture Notes in Computer Science}, pages 625--635. Springer, 2021.
+\newblock The {L}ean 4 theorem prover and programming language.
+\newblock In {\em Automated Deduction -- CADE 28}, volume 12699 of {\em Lecture
+  Notes in Computer Science}, pages 625--635. Springer, 2021.
 
 \bibitem[Fil91]{Fill91}
 James~Allen Fill.
@@ -53,11 +85,23 @@ James~Allen Fill.
   {M}arkov chains, with an application to the exclusion process.
 \newblock {\em The Annals of Applied Probability}, 1(1):62--87, 1991.
 
+\bibitem[GG16]{GalbraithGaudry2016}
+Steven~D. Galbraith and Pierrick Gaudry.
+\newblock Recent progress on the elliptic curve discrete logarithm problem.
+\newblock {\em Designs, Codes and Cryptography}, 78(1):51--72, 2016.
+
 \bibitem[GLV00]{GallantLambertVanstone2000}
 Robert~P. Gallant, Robert~J. Lambert, and Scott~A. Vanstone.
 \newblock Improving the parallelized {P}ollard lambda search on anomalous
   binary curves.
 \newblock {\em Mathematics of Computation}, 69(232):1699--1705, 2000.
+
+\bibitem[GWZ17]{GalbraithWangZhang2017}
+Steven~D. Galbraith, Ping Wang, and Fangguo Zhang.
+\newblock Computing elliptic curve discrete logarithms with improved baby-step
+  giant-step algorithm.
+\newblock {\em Advances in Mathematics of Communications}, 11(3):453--469,
+  2017.
 
 \bibitem[Hoe63]{Hoeffding1963}
 Wassily Hoeffding.
@@ -65,11 +109,25 @@ Wassily Hoeffding.
 \newblock {\em Journal of the American Statistical Association},
   58(301):13--30, 1963.
 
+\bibitem[KM15]{KijimaMontenegro2015}
+Shuji Kijima and Ravi Montenegro.
+\newblock Collision of random walks and a refined analysis of attacks on the
+  discrete logarithm problem.
+\newblock In {\em Public-Key Cryptography -- PKC 2015}, volume 9020 of {\em
+  Lecture Notes in Computer Science}, pages 127--149. Springer, 2015.
+
 \bibitem[KMPT10]{KMPT2010}
 Jeong~Han Kim, Ravi Montenegro, Yuval Peres, and Prasad Tetali.
 \newblock A birthday paradox for {M}arkov chains with an optimal bound for
   collision in the {P}ollard {R}ho algorithm for discrete logarithm.
 \newblock {\em The Annals of Applied Probability}, 20(2):495--521, 2010.
+
+\bibitem[KMT07]{KimMontenegroTetali2007}
+Jeong~Han Kim, Ravi Montenegro, and Prasad Tetali.
+\newblock Near optimal bounds for collision in {P}ollard {R}ho for discrete
+  log.
+\newblock In {\em Proceedings of the 48th Annual IEEE Symposium on Foundations
+  of Computer Science (FOCS 2007)}, pages 215--223. IEEE, 2007.
 
 \bibitem[LPW17]{LevinPeresWilmer17}
 David~A. Levin, Yuval Peres, and Elizabeth~L. Wilmer.
@@ -78,19 +136,18 @@ David~A. Levin, Yuval Peres, and Elizabeth~L. Wilmer.
 
 \bibitem[{Mat}20]{mathlib20}
 {Mathlib Community}.
-\newblock The {Lean} mathematical library.
-\newblock In {\em Proceedings of the 9th {ACM} {SIGPLAN} International
-  Conference on Certified Programs and Proofs ({CPP} 2020)}, pages 367--381.
-  ACM, 2020.
+\newblock The {L}ean mathematical library.
+\newblock In {\em Proceedings of the 9th ACM SIGPLAN International Conference
+  on Certified Programs and Proofs (CPP 2020)}, pages 367--381. ACM, 2020.
 
-\bibitem[MV06]{MillerVenkatesan06}
+\bibitem[MV06]{MillerVenkatesan2006}
 Stephen~D. Miller and Ramarathnam Venkatesan.
 \newblock Spectral analysis of {P}ollard rho collisions.
 \newblock In {\em Algorithmic Number Theory (ANTS-VII)}, volume 4076 of {\em
   Lecture Notes in Computer Science}, pages 573--581. Springer, 2006.
 \newblock arXiv:math/0603727.
 
-\bibitem[MV09]{MillerVenkatesan09}
+\bibitem[MV09]{MillerVenkatesan2009}
 Stephen~D. Miller and Ramarathnam Venkatesan.
 \newblock Non-degeneracy of {P}ollard rho collisions.
 \newblock {\em International Mathematics Research Notices}, 2009(1):1--10,
@@ -109,6 +166,12 @@ Daniel Shanks.
   of Symposia in Pure Mathematics}, pages 415--440. American Mathematical
   Society, 1971.
 
+\bibitem[Sho97]{Shoup1997}
+Victor Shoup.
+\newblock Lower bounds for discrete logarithms and related problems.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT '97}, volume 1233 of {\em
+  Lecture Notes in Computer Science}, pages 256--266. Springer, 1997.
+
 \bibitem[Str64]{Straus64}
 Ernst~G. Straus.
 \newblock Addition chains of vectors (problem 5125).
@@ -117,8 +180,8 @@ Ernst~G. Straus.
 \bibitem[Tes98]{Teske1998}
 Edlyn Teske.
 \newblock Speeding up {P}ollard's rho method for computing discrete logarithms.
-\newblock In {\em Algorithmic Number Theory (ANTS-III)}, volume 1423 of {\em
-  Lecture Notes in Computer Science}, pages 541--554. Springer, 1998.
+\newblock In {\em Algorithmic Number Theory Symposium (ANTS-III)}, volume 1423
+  of {\em Lecture Notes in Computer Science}, pages 541--554. Springer, 1998.
 
 \bibitem[Tes01]{Teske2001}
 Edlyn Teske.
@@ -140,5 +203,16 @@ Michael~J. Wiener and Robert~J. Zuccherato.
 \newblock Faster attacks on elliptic curve cryptosystems.
 \newblock In {\em Selected Areas in Cryptography (SAC 1998)}, volume 1556 of
   {\em Lecture Notes in Computer Science}, pages 190--200. Springer, 1999.
+
+\bibitem[WZ12a]{WangZhang2012negation}
+Ping Wang and Fangguo Zhang.
+\newblock Computing elliptic curve discrete logarithms with the negation map.
+\newblock {\em Information Sciences}, 195:277--286, 2012.
+
+\bibitem[WZ12b]{WangZhang2012collision}
+Ping Wang and Fangguo Zhang.
+\newblock An efficient collision detection method for computing discrete
+  logarithms with {P}ollard's {R}ho.
+\newblock {\em Journal of Applied Mathematics}, 2012:635909:1--635909:15, 2012.
 
 \end{thebibliography}

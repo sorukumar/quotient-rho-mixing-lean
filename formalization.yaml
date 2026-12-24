@@ -440,15 +440,7 @@ automation:
     comparator.json --paranoid --inadvisably-no-sandbox`) verified all nine
     theorems across all six kernels (`Lean paranoid`, `lean4lean`, `nanoda`,
     `con-leche`, `con-ron`, `Lean default`: `Your solution is okay!`),
-    separate from Palomar Registry's recorded sandboxed verification. To
-    preserve `Challenge.lean` byte-for-byte while respecting proof irrelevance
-    for Lean 4.35's module-scoped `_private.<Module>.0.*` `omega` helpers,
-    `comparator.json` also lists the four compiler-generated `Prop` bound
-    obligations (`markovTrailProb._proof_2`, `markovTrailProb._proof_4`,
-    `obstruction_fruitless_cycles_and_m3_trap._proof_4`,
-    `obstruction_fruitless_cycles_and_m3_trap._proof_6`) so their statements,
-    axioms, and proofs are verified by all six kernels without mutating
-    `Challenge.lean`.
+    separate from Palomar Registry's recorded sandboxed verification.
 
 fidelity:
   divergences: >-
