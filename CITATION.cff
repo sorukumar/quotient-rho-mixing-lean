@@ -3,7 +3,15 @@ message: "If you use this formalization or paper, please cite it using the metad
 title: "Quotient-Native Non-Reversible Pollard-Rho Mixing and Standard-Model Optimal Collision Bounds (Lean 4 Formalization)"
 type: software
 version: "v1.0.0"
-date-released: 2026-12-17
+date-released: 2026-12-27
+doi: 10.5281/zenodo.25695785
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25695785
+    description: Zenodo archival preprint and reproducibility bundle
+  - type: url
+    value: "https://hexagonmath.org/2612.09562v1"
+    description: Hexagon preprint (hexagon:2612.09562v1)
 authors:
   - family-names: Kumar
     given-names: Saurabh
@@ -54,3 +62,16 @@ keywords:
   - Lean 4
   - Formal Verification
   - Mathlib
+
+preferred-citation:
+  type: article
+  title: "Quotient-Native Non-Reversible Pollard-Rho Mixing and Standard-Model Optimal Collision Bounds"
+  authors:
+    - family-names: Kumar
+      given-names: Saurabh
+      orcid: "https://orcid.org/0009-0004-7944-3492"
+      affiliation: "Bitcoin Data Labs"
+  year: 2026
+  month: 12
+  doi: 10.5281/zenodo.25695785
+  url: "https://doi.org/10.5281/zenodo.25695785"
