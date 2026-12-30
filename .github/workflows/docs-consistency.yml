@@ -1,0 +1,21 @@
+name: Parameter Table & Docs Consistency
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify parameter tables and docs against parameter_table.py
+        run: python3 paper/scripts/parameter_table.py --check-docs

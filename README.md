@@ -4,7 +4,7 @@
 
 A complete, sorry-free Lean 4 (`v4.35.0` + Mathlib) formalization proving nine original theorems across four milestones (`M1`–`M4`) that establish **quotient-native non-reversible Markov mixing, stationary bias and fruitless-cycle obstructions, and standard-model (zero Random Oracle Model) optimal $O(\sqrt{r/m})$ group-operation collision and discrete-logarithm recovery bounds** (moving beyond the ROM analyses of van Oorschot–Wiener 1999 and Kim–Montenegro–Peres–Tetali 2010) for automorphism-quotient Pollard-$\rho$ on $(\mathbb{Z}/r\mathbb{Z})/\Lambda$.
 
-This repository strengthens the concrete classical security-margin foundations for deployed prime-order elliptic curves with order-$m$ automorphism subgroups ($m \in \{2, 4, 6\}$, including `secp256k1`, `BLS12-381`, `BN254`, `Curve25519`, `Pallas`, and `Vesta`) by moving beyond idealized i.i.d. birthday assumptions and random-oracle models directly to the **actual non-reversible, non-doubly-stochastic $k$-adding quotient walk** under **arbitrary** canonicalizer sections $\mathrm{rep}: (\mathbb{Z}/r\mathbb{Z})/\Lambda \to \mathbb{Z}/r\mathbb{Z}$. All nine frozen theorems in [`Challenge.lean`](Challenge.lean) are proved unconditionally from Mathlib with zero `sorry`, zero `native_decide`, and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+This repository strengthens the concrete classical security-margin foundations for deployed prime-order elliptic curves with order-$m$ automorphism subgroups ($m \in \{2, 4, 6\}$, including `secp256k1`, `BLS12-381`, `BN254`, `Pallas`, and `Vesta`) by moving beyond idealized i.i.d. birthday assumptions and random-oracle models directly to the **actual non-reversible, non-doubly-stochastic $k$-adding quotient walk** under **arbitrary** canonicalizer sections $\mathrm{rep}: (\mathbb{Z}/r\mathbb{Z})/\Lambda \to \mathbb{Z}/r\mathbb{Z}$. All nine frozen theorems in [`Challenge.lean`](Challenge.lean) are proved unconditionally from Mathlib with zero `sorry`, zero `native_decide`, and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -19,7 +19,7 @@ Prior collision analyses of Pollard-$\rho$ leave a structural gap on automorphis
 
 ## Nine Machine-Checked Theorems (`M1`–`M4`)
 
-All nine theorems live in namespace `QuotientRhoMixing`, frozen in [`Challenge.lean`](Challenge.lean) (286 lines, 27.3 KiB, Mathlib-only imports, zero custom `structure`/`inductive`/`class` types) and publicly exported with complete proofs by [`Solution.lean`](Solution.lean).
+All nine theorems live in namespace `QuotientRhoMixing`, frozen in [`Challenge.lean`](Challenge.lean) (286 lines, 27.45 KiB, Mathlib-only imports, zero custom `structure`/`inductive`/`class` types) and publicly exported with complete proofs by [`Solution.lean`](Solution.lean).
 
 | # | Milestone | Declaration | Main Machine-Checked Statement |
 |---:|:---:|---|---|
@@ -37,24 +37,24 @@ All nine theorems live in namespace `QuotientRhoMixing`, frozen in [`Challenge.l
 
 ## Concrete Finite-$r$ Parameter Witnesses
 
-The explicit finite-$r$ inequalities in Theorems 8 and 9 are non-vacuous across cryptographic scales. For illustration (evaluated outside Lean with $L = \lceil \ln r \rceil$, $\gamma_0 = 1/6$, $\delta_{\mathrm{h}} = 0.06$, and $k = 2^b \in [296, 527]\, m \ln r$):
+The explicit finite-$r$ inequalities in Theorems 8 and 9 are non-vacuous across cryptographic scales. For illustration (evaluated outside Lean via `paper/scripts/parameter_table.py --markdown` with $L = \lceil \ln r \rceil$, $\gamma_0 = 1/6$, $\delta_{\mathrm{h}} = 0.06$, and $k = 2^b \in [296, 492]\, m \ln r$; DP rows include the 2-element affine DP key alongside the polynomial hash seed):
 
-| Scale ($r$) | $m$ | Mode | $k = 2^b$ | $t$ | Hash Seed (KB) | $\rho_{\mathrm{low}}$ | $\mathcal{E}_{\mathrm{coal}}$ | $\mathrm{PZ}_{\mathrm{lb}}$ | Recovery LB |
+| Scale ($r$) | $m$ | Mode | $k = 2^b$ | $t$ | Seed + Key (KB) | $\rho_{\mathrm{low}}$ | $\mathcal{E}_{\mathrm{coal}}$ | $\mathrm{PZ}_{\mathrm{lb}}$ | Recovery LB |
 |---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
 | $10^{12}$ | 2 | Basic ($c = 4$) | 16,384 | 108 | 0.51 | 0.8492 | `2.89e-03` | 0.8569 | **0.8569** |
 | $10^{12}$ | 6 | Basic ($c = 4$) | 65,536 | 108 | 0.50 | 0.8470 | `3.11e-02` | 0.8139 | **0.8139** |
 | $2^{128}$ | 6 | Basic ($c = 4$) | 262,144 | 352 | 5.41 | 0.8433 | `2.04e-26` | 0.8709 | **0.8709** |
 | $2^{256}$ | 6 | Basic ($c = 4$) | 524,288 | 708 | 21.95 | 0.8404 | `1.67e-63` | 0.8705 | **0.8705** |
-| $2^{256}$ | 6 | DP ($c = 5, \theta = 1/L$) | 524,288 | 1,420 | 44.09 | 0.8291 | `1.90e-60` | 0.9120 | **0.4573** |
+| $2^{256}$ | 6 | DP ($c = 5, \theta = 1/L$) | 524,288 | 1,420 | 44.09 | 0.6980 | `1.90e-60` | 0.8972 | **0.4499** |
 
 ---
 
 ## Scope & Honest Modeling Boundaries
 
-Four concrete scope boundaries should be read alongside the asymptotic statements:
+Five concrete scope boundaries should be read alongside the asymptotic statements:
 
-1. **Large Concrete Constant in $k = \Theta(m \ln r)$:** Theorem 8 settles the addend-table scaling at the sharp asymptotic order $k = \Theta(m \ln r)$ (matching Alon–Roichman expansion up to a constant factor), but the explicit finite-$r$ constant is large ($k / (m \ln r) \approx 296\text{–}527$ at $\gamma_0 = 1/6$, e.g., $k = 2^{19}$ at $r \approx 2^{256}, m = 6$). Consequently, the explicit lower bound is weak at small $r$ and should be read as an asymptotic/cryptographic-scale theorem rather than a small-$r$ parameter prescription.
-2. **Per-Step $O(\log r)$ Hash Arithmetic Overhead vs. Optimal $O(\sqrt{r/m})$ Group Operations:** With $L = \lceil \ln r \rceil$ and $M = \Theta(\sqrt{r/m}/\ln r)$, total **elliptic-curve group operations**—counting *both* walk additions and Shamir-trick trail initializations—are strictly $O(\sqrt{r/m})$ with zero extra logarithmic factor. However, evaluating the explicit degree-$(4L - 5)$ (or $(8L - 5)$ in DP mode) polynomial hash over $\mathbb{F}_{2^s}$ by Horner's rule requires $O(\log r)$ finite-field multiplications per step (polynomial time per step, completely in the standard model, with an $O(\log^2 r)$-bit hash seed of $\approx 22\text{–}44\text{ KB}$ at 256-bit curves).
+1. **Large Concrete Constant in $k = \Theta(m \ln r)$:** Theorem 8 settles the addend-table scaling at the sharp asymptotic order $k = \Theta(m \ln r)$ (matching Alon–Roichman expansion up to a constant factor), but the explicit finite-$r$ constant is large ($k / (m \ln r) \approx 296\text{–}492$ at $\gamma_0 = 1/6$, e.g., $k = 2^{19}$ at $r \approx 2^{256}, m = 6$). Consequently, the explicit lower bound is weak at small $r$ and should be read as an asymptotic/cryptographic-scale theorem rather than a small-$r$ parameter prescription.
+2. **Per-Step $O(\log r)$ Hash Arithmetic Overhead vs. Optimal $O(\sqrt{r/m})$ Group Operations:** With $L = \lceil \ln r \rceil$ and $M = \Theta(\sqrt{r/m}/\ln r)$, total **elliptic-curve group operations**—counting *both* walk additions and Shamir-trick trail initializations—are strictly $O(\sqrt{r/m})$ with zero extra logarithmic factor. However, evaluating the explicit degree-$(4L - 5)$ (or $(8L - 5)$ in DP mode) polynomial hash over $\mathbb{F}_{2^s}$ by Horner's rule requires $O(\log r)$ finite-field multiplications per step (polynomial time per step, completely in the standard model, with an $O(\log^2 r)$-bit seed of $21.95\text{ KB}$ basic and $44.09\text{ KB}$ DP including the 2-element affine DP key at 256-bit curves).
 3. **Memory Tradeoff vs. Baby-Step Giant-Step ($\tilde{O}(\sqrt{r/m})$ Storage):** Short trails $L = \Theta(\ln r)$ force $M = \Theta(\sqrt{r/m}/\ln r)$ trails and $\Theta(\sqrt{r/m}/\ln r) = \tilde{O}(\sqrt{r/m})$ stored distinguished points (Theorem 9) rather than $O(1)$-memory Pollard-$\rho$ (comparable in memory order to deterministic BSGS, trading space for an explicit $O(\log^2 r)$-bit standard-model seed and short parallel trails).
 4. **Open Problems Quarantined Outside the Formal Suite:** Two deep questions remain open and are deliberately excluded from `Challenge.lean`:
    - **Zero-seed fixed public hash:** Proving $O(\sqrt{r/m})$ collision for a single deterministic zero-seed hash such as $h(u) = \mathrm{rep}(u) \bmod k$ (randomness only in trail starts) remains open—as it is even on plain $\mathbb{Z}/r\mathbb{Z}$ without any quotient. Theorems 8–9 formalize a standard-model *randomized* algorithm whose $O(\log^2 r)$-bit hash seed is sampled once at startup and fixed deterministically across all $M$ trails.

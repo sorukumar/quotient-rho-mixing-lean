@@ -13,8 +13,8 @@ Two experiments, both exact (no Monte Carlo):
   B. Tightness of the contraction constant.  Compute the exact operator norm
      || Q_0 P Q_0 ||_{L^2(mu_orb)} as the top singular value of the similarity
      conjugate B(T)_{u,v} = sqrt(mu(u)/mu(v)) T(u,v), and compare it against
-     lambda_Cay(R) and sqrt(m) lambda_Cay(R) over 36 configurations
-     (m in {2,3,6}, two primes, two addend counts, three addend pools).
+     lambda_Cay(R) and sqrt(m) lambda_Cay(R) over 54 configurations
+     (m in {2,3,6}, two primes, three addend counts, three addend pools).
 
 Outputs (written next to this script, under ../figures/):
     fig1_ramp.pdf, fig2_gap.pdf        vector figures used in the paper
@@ -226,7 +226,7 @@ def figure_ramp(cases, path: str) -> None:
         )
         cc = 2.0 * c["p"] - 1.0
         ax0.plot(t, 1.0 + cc * (2.0 * t - 1.0), "-", lw=0.9, color=col, alpha=0.85)
-    ax0.set_xlabel(r"normalized min-rep $u = 2\,\mathrm{rep}/r$")
+    ax0.set_xlabel(r"normalized min-rep $u = 2\,\mathrm{rep}/(r-1)$")
     ax0.set_ylabel(r"$\pi(u)/\mu_{\mathrm{orb}}(u)$")
     ax0.set_title(
         rf"$r={big}$, $k={shown[0]['k']}$; lines $=\rho_p(u)$", pad=4
@@ -316,7 +316,7 @@ def gap_case(r: int, m: int, k: int, pool: str, seed: int = 11):
 
 def run_gap(quick: bool):
     primes = [1009, 2017]
-    ks = [12, 48]
+    ks = [12, 48, 144]
     if quick:
         primes, ks = [1009], [12]
     pools = ["$\\Lambda$-invariant", "canonicalized", "full range"]
@@ -465,8 +465,15 @@ def main() -> None:
             f"{d['op']/(np.sqrt(d['m'])*d['lam']):>10.3f}"
         )
     worst = max(d["op"] / d["lam"] for d in rows)
+    lt1 = [d for d in rows if np.sqrt(d["m"]) * d["lam"] < 1.0]
     print(f"\nmax observed amplification over lambda_Cay: {worst:.3f} "
-          f"across {len(rows)} configurations")
+          f"across {len(rows)} configurations "
+          f"({len(lt1)}/{len(rows)} with gamma = sqrt(m)*lambda_Cay < 1)")
+    for m_val in (2, 3, 6):
+        sub = [d for d in rows if d["m"] == m_val]
+        sub_lt1 = [d for d in sub if np.sqrt(m_val) * d["lam"] < 1.0]
+        print(f"  m={m_val}: {len(sub_lt1)}/{len(sub)} satisfy gamma < 1; "
+              f"max ratio = {max(d['op']/d['lam'] for d in sub):.3f}")
     figure_gap(rows, os.path.join(FIGDIR, "fig2_gap.pdf"))
     table_gap(rows, os.path.join(FIGDIR, "gap_table.tex"))
     print(f"\nfigures and tables written to {FIGDIR}")

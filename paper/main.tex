@@ -126,18 +126,18 @@ The four obstacles share one cause: a single long walk. A walk of length $\Theta
 \paragraph{What this paper does and does not claim.}
 We make no claim to improve practical ECDLP attacks. Our aim is to place the $\sqrt{r/m}$ collision bound for quotient Pollard-$\rho$ walks---used heuristically since Wiener--Zuccherato \cite{WienerZuccherato1999} and Gallant--Lambert--Vanstone \cite{GallantLambertVanstone2000}---on an unconditional standard-model footing. Three consequences of that aim should be visible on page one rather than on page twenty.
 
-\emph{Memory.} Short trails force $M = \Theta(\sqrt{r/m}/\ln r)$ of them, hence $\tilde{O}(\sqrt{r/m})$ stored state, not the $O(1)$ space of a single heuristic $\rho$ walk. At that memory budget, deterministic Baby-Step Giant-Step \cite{Shanks71}---and its automorphism-aware refinement by Galbraith, Wang, and Zhang \cite{GalbraithWangZhang2017}---already achieves $O(\sqrt{r/m})$ group operations. We beat BSGS by one logarithmic factor in memory and by nothing in time. The contribution is the unconditional analysis, not the running time.
+\emph{Memory.} Short trails force $M = \Theta(\sqrt{r/m}/\ln r)$ of them, hence $\tilde{O}(\sqrt{r/m})$ stored state, not the $O(1)$ space of a single heuristic $\rho$ walk. At that memory budget, deterministic Baby-Step Giant-Step \cite{Shanks71}---refined to equivalence classes by Galbraith and Ruprai \cite{GalbraithRuprai2010}, with a further negation-map ($m = 2$) refinement by Galbraith, Wang, and Zhang \cite{GalbraithWangZhang2017} achieving $0.38\sqrt{r}$ average and $0.57\sqrt{r}$ worst-case group operations---already achieves $O(\sqrt{r/m})$ group operations. We beat BSGS by one logarithmic factor in memory and by nothing in time. The contribution is the unconditional analysis, not the running time.
 
 \emph{Distinguished points.} With density $\theta = 1/L$ and trails of length $2L$, each trail stores about two distinguished points (\Cref{thm:dp-rho}(3)), so the DP predicate buys no memory compression here. It is present for the two reasons that matter in the standard model: it is how parallel implementations detect collisions without inter-trail communication \cite{vanOorschotWiener1999}, and it can be made exactly $2$-wise independent with a $2s$-bit affine key, so no part of the algorithm leaves the standard model.
 
 \emph{Randomness.} The seed we eliminate and the randomness we keep are different objects. A uniform random oracle on $S$ is a modeling fiction with no realization: it has $|S|\log_2 k$ bits of entropy and cannot be sampled, stored, or shipped. Uniform random starting points are an ordinary resource that every parallel implementation already consumes, one per trail. Our algorithm uses $O(\log^2 r)$ bits of \emph{hash seed}---a single degree-$O(\log r)$ polynomial---plus $\Theta(m \log^2 r)$ bits of addend table and $\Theta(\sqrt{r/m})$ bits of starting points. Removing the oracle while retaining random starts is exactly the step we claim; we do not claim to have derandomized the algorithm, and \Cref{tab:resources} reports every one of these costs.
 
 \paragraph{Contributions.}
-The main results are presented as fifteen theorems, nine propositions, and one corollary; twenty-three of these (all except \Cref{prop:addend-law} and the asymptotic birthday interpretation of \Cref{cor:p1}), together with all nine supporting lemmas, are formalized in Lean~4 and Mathlib under the three standard axioms as nine bundled declarations (\Cref{tab:lean-map}).
+The main results are presented as fifteen theorems, ten propositions, and one corollary; twenty-three of these (all except \Cref{prop:ggm-lower,prop:addend-law} and the asymptotic birthday interpretation of \Cref{cor:p1}), together with all ten supporting lemmas, are formalized in Lean~4 and Mathlib under the three standard axioms as nine bundled declarations (\Cref{tab:lean-map}).
 
 \begin{itemize}[leftmargin=*,itemsep=3pt]
   \item \textbf{A section-free spectral theory for the quotient kernel (\Cref{sec:spectral}).} We factor $P$ through orbit symmetrization, section weighting, and the lifted Cayley operator on $\Zr$ (\Cref{thm:op-factorization}); derive the identity $Q_0 P^t = (Q_0 P Q_0)^t$, which removes $\pi$ from every subsequent power estimate (\Cref{prop:power-identity}); and obtain the contraction $\|(Q_0 P Q_0) f\|_{\muorb} \le \gamma\|f\|_{\muorb}$ with $\gamma = \sqrt{m}\,\lCay(R)$ independent of the section (\Cref{thm:contraction}). Whenever $\gamma < 1$ this yields unique stationarity, TV and entrywise mixing, $\sqrt{\chi^2(\pi \| \muorb)} \le \varepsilon := \sqrt{1 - 1/m}\,\gamma/(1 - \gamma)$, and the bound $\|\nu_t/\muorb - 1\|_{\muorb} \le \varepsilon$ for \emph{every} $t \ge 0$, so one may initialize at $\muorb$ instead of $\pi$ (\Cref{thm:mixing}).
-  \item \textbf{The stationary ramp law (\Cref{sec:ramp}).} In the continuum limit, a normalized minimal representative $u = 2\rep(\cdot)/r \in [0, 1]$ has stationary density $\rho_p(u) = 1 + (2p - 1)(2u - 1)$ after exactly two steps, where $p$ is the fraction of addends lying in $\mathrm{range}(\rep)$ (\Cref{thm:ramp}). Under the standard choice $p = 1$ this is $\rho_1(u) = 2u$, with bias $\TV = 1/4$ and collision factor $\kappa = \int_0^1 \rho_1^2 = 4/3$: canonicalizing addends makes the walk collide after $1/\sqrt{4/3} \approx 0.866$ of the steps the uniform heuristic predicts, a $13.4\%$ reduction obtained for free (\Cref{cor:p1}). The same choice forces $\pi([0]) = 0$ (\Cref{thm:zero-indegree}). We validate all of this numerically in \Cref{sec:numerics}.
+  \item \textbf{The stationary ramp law (\Cref{sec:ramp}).} In the continuum limit, a normalized minimal representative $u = 2\rep(\cdot)/(r-1) \in [0, 1]$ has stationary density $\rho_p(u) = 1 + (2p - 1)(2u - 1)$ after exactly two steps, where $p$ is the fraction of addends lying in $\mathrm{range}(\rep)$ (\Cref{thm:ramp}). Under the standard choice $p = 1$ this is $\rho_1(u) = 2u$, with bias $\TV = 1/4$ and collision factor $\kappa = \int_0^1 \rho_1^2 = 4/3$: canonicalizing addends makes the walk collide after $1/\sqrt{4/3} \approx 0.866$ of the steps the uniform heuristic predicts, a $13.4\%$ reduction obtained for free (\Cref{cor:p1}). The same choice forces $\pi([0]) = 0$ (\Cref{thm:zero-indegree}). We validate all of this numerically in \Cref{sec:numerics}.
   \item \textbf{Derandomization from an $O(\log^2 r)$-bit hash seed (\Cref{sec:indep,sec:concentration}).} An explicit $\F_{2^s}$ embedding with a balanced $\F_2$-linear projection (\Cref{prop:gf2}) and Wegman--Carter degree-$(t-1)$ polynomial hashing \cite{CarterWegman1979,WegmanCarter1981} give exact $q_0$-wise independence for every $q_0 \le t$ (\Cref{thm:twise}), hence exact equality of $q$-trail trajectory laws with a full random oracle whenever $q(L - 1) \le t$, coalescing trails included (\Cref{thm:qtrail}). On the Markov side we prove a similarity-conjugated Hilbert--Schmidt trace bound (\Cref{thm:hs}) and explicit finite-$r$ bounds for trail self-collision, heavy-set truncation, and Bonferroni double-intersections (\Cref{prop:selfcoll,prop:trunc,thm:bonferroni}).
   \item \textbf{Standard-model collision and recovery bounds (\Cref{sec:collision}).} Truncated light-set transcripts, a lazy two-trail coupling, and a Paley--Zygmund second-moment engine give explicit finite-$r$ collision lower bounds at $t = 4(L - 1)$ and, with distinguished points, at $t = 4(2L - 1)$ (\Cref{thm:basic-rho,thm:dp-rho}). Hoeffding's without-replacement inequality \cite{Hoeffding1963} gives $\Pr[\gamma < \gamma_0] \ge 1 - 1/r$ at $k = \Theta(m \ln r)$ (\Cref{thm:addend}), and every distinct-trail collision recovers $d$ with probability exactly $1 - 1/r$ (\Cref{thm:recovery}). At $r \approx 2^{256}$, $m = 6$ the bound is $\Pr[\text{collision}] \ge 0.8705$ at $\approx 13\sqrt{r/m}$ group operations.
 \end{itemize}
@@ -155,12 +155,12 @@ This section explains what the proofs do, with no notation beyond \eqref{eq:walk
 \paragraph{The kernel is bad in exactly one way, and good in another.}
 Write $\muorb(u) = |u|/r$ for the orbit-size measure: $\muorb([0]) = 1/r$ and $\muorb(u) = m/r$ otherwise. On the plain group $\Zr$ a $k$-adding walk is a Cayley walk, so it is doubly stochastic and its Fourier transform diagonalizes it; one reads the spectral gap off $\lCay(R) = \max_{a \neq 0}|\frac1k\sum_j \chi_a(R_j)|$ and is done. On the quotient this fails, because $\rep$ is applied before the addition: the step is not a group translation of $u$ but a translation of a chosen representative. The kernel is not reversible, $\muorb$ is not stationary, and---worse---the stationary distribution depends on which section was chosen, which is an implementation detail nobody wants in a theorem.
 
-What survives is a factorization. One step of the quotient walk is: lift $f$ from orbits to $\Zr$, apply the genuine Cayley operator $C_R$ there, multiply by a weight supported on $\mathrm{range}(\rep)$, and average over $\Lambda$. The first operation is an isometry, the second contracts mean-zero functions by $\lCay(R)$ (Parseval), and the last two together cost at most $\sqrt{m}$ by Cauchy--Schwarz on each orbit. So the mean-zero part of $P$ contracts by $\gamma = \sqrt{m}\,\lCay(R)$ in $L^2(\muorb)$, \emph{for every section}. Nothing in this chain mentions $\pi$, and nothing divides by $\min_u \pi(u)$---which matters, because that minimum is zero.
+What survives is a factorization. One step of the quotient walk is: lift $f$ from orbits to $\Zr$, apply the genuine Cayley operator $C_R$ there, multiply by a weight supported on $\mathrm{range}(\rep)$, and average over $\Lambda$. The first operation is an isometry, the second contracts mean-zero functions by $\lCay(R)$ (Parseval), and restricting back to $\mathrm{range}(\rep)$ costs at most $\sqrt{m}$ because $\muorb(u) \le m/r$ and $\rep$ is injective (while Cauchy--Schwarz on each orbit separately bounds the column-sum defect of $\muorb$). So the mean-zero part of $P$ contracts by $\gamma = \sqrt{m}\,\lCay(R)$ in $L^2(\muorb)$, \emph{for every section}. Nothing in this chain mentions $\pi$, and nothing divides by $\min_u \pi(u)$---which matters, because that minimum is zero.
 
 Two further consequences come almost for free. First, $Q_0 P = Q_0 P Q_0$ where $Q_0$ projects onto $\muorb$-mean-zero functions, so $Q_0 P^t = (Q_0 P Q_0)^t$: powers of $P$ can be estimated without knowing $\pi$ at all. Second, the deviation $\muorb P/\muorb - 1$ is itself the image of a mean-zero function under $C_{-R}$, so it is small; summing a Neumann series bounds the distance from $\muorb$ to $\pi$ by $\varepsilon = \sqrt{1 - 1/m}\,\gamma/(1 - \gamma)$, uniformly in $t$. The algorithm may therefore be started at $\muorb$---which is what sampling a uniform group element does---rather than at $\pi$, which nobody can sample.
 
 \paragraph{What the stationary distribution actually looks like.}
-For the minimal-representative section at $m = 2$, the picture is concrete enough to compute. Normalize $u = 2\rep(\cdot)/r \in [0,1]$ and let $\sigma$ be the normalized addend. A step either lands at $u + \sigma$ or, if that exceeds $1$, folds back to $2 - u - \sigma$. If the addend is canonicalized ($\sigma$ spread over $[0,1]$), the successor density is $\mathbf{1}_{u \le v}$ from the unfolded branch plus $\mathbf{1}_{1 \le u + v}$ from the folded one. Call that $K_+$. If the addend is anti-canonicalized, the same computation gives $2 - K_+$. So if a fraction $p$ of the addends is canonicalized, the limiting kernel is $K_p = pK_+ + (1-p)(2 - K_+)$, and a two-line integral shows that \emph{two} steps of $K_p$ already produce the density $\rho_p(v) = 1 + (2p-1)(2v - 1)$, which is then stationary.
+For the minimal-representative section at $m = 2$, the picture is concrete enough to compute. Normalize $u = 2\rep(\cdot)/(r-1) \in [0,1]$ and let $\sigma$ be the normalized addend. A step either lands at $u + \sigma$ or, if that exceeds $1$, folds back to $2 - u - \sigma$. If the addend is canonicalized ($\sigma$ spread over $[0,1]$), the successor density is $\mathbf{1}_{u \le v}$ from the unfolded branch plus $\mathbf{1}_{1 \le u + v}$ from the folded one. Call that $K_+$. If the addend is anti-canonicalized, the same computation gives $2 - K_+$. So if a fraction $p$ of the addends is canonicalized, the limiting kernel is $K_p = pK_+ + (1-p)(2 - K_+)$, and a two-line integral shows that \emph{two} steps of $K_p$ already produce the density $\rho_p(v) = 1 + (2p-1)(2v - 1)$, which is then stationary.
 
 At $p = 1$---the standard implementation choice---this says the walk sits at $\rho_1(v) = 2v$: twice as likely to be near the top of the representative range as near the bottom, and never at $[0]$. Two numbers follow. The total-variation bias from uniform is $1/4$. And because two independent stationary samples collide with probability $\int \rho_1^2 = 4/3$ times the uniform rate, the birthday bound improves by $1/\sqrt{4/3} \approx 0.866$. Canonicalizing addends---done universally, for unrelated reasons---makes the quotient walk collide $13.4\%$ sooner than the uniform heuristic predicts. \Cref{sec:numerics} confirms this against the exact finite-$r$ kernel.
 
@@ -183,14 +183,29 @@ Pollard's original $\rho$-method \cite{Pollard1978} iterates a three-branch map-
 
 On the rigorous side the picture is narrower than it is often reported to be. Van Oorschot and Wiener \cite{vanOorschotWiener1999} analyze parallel distinguished-point collision search for an iteration function modeled as a \emph{random function} on a set of size $N$---not as independent uniform draws; the memory that a random function carries is precisely what produces the $\rho$ shape their analysis uses. Miller and Venkatesan \cite{MillerVenkatesan2006} prove that Pollard's original three-branch walk collides in expected time $O(\sqrt{n}\,(\log n)^3)$, by a spectral analysis of directed graphs, and are explicit that the squaring branch is what makes the mixing time polynomial; the companion paper \cite{MillerVenkatesan2009} shows such collisions are non-degenerate, so the discrete logarithm is actually recovered. Kim, Montenegro, Peres, and Tetali \cite{KimMontenegroTetali2007,KMPT2010} sharpen this to an optimal $(1 + o(1))\,12\sqrt{19}\,\sqrt{|G|} < 52.5\sqrt{|G|}$ expected collision time for the same three-branch walk, with the partition modeled as a random oracle; their proof also turns on the squaring step, which an adding walk does not have. For $k$-adding walks the best rigorous result is Bos, Dudeanu, and Jetchev \cite{BosDudeanuJetchev2014}: under an idealized model in which each step picks one of $k = \lfloor(\log|G|)^a\rfloor$ addends independently and uniformly ($a > 1$), a collision occurs within $O(\sqrt{|G|\log|G|})$ steps with probability at least $1/2$, and within $O(\sqrt{|G|}\log|G|)$ with high probability. They state plainly that the Kim et al.\ argument does not transfer to adding walks, and that nothing is known about how well their idealized model approximates a real partition function. Kijima and Montenegro \cite{KijimaMontenegro2015} give matching lower bounds for these processes. Chung, Diaconis, and Graham \cite{ChungDiaconisGraham1987} and Alon and Roichman \cite{AlonRoichman1994} supply the underlying random-walk and random-Cayley machinery.
 
-Against this background, three gaps remain, and this paper closes them simultaneously: no prior analysis treats a non-reversible automorphism quotient with an arbitrary section and $\pi([0]) = 0$; no prior analysis of a $k$-adding walk achieves a clean $\sqrt{\cdot}$ bound without the $\sqrt{\log}$ loss of \cite{BosDudeanuJetchev2014}; and none removes the idealized hash model. We do so using $t$-wise independent polynomial hashing \cite{CarterWegman1979,WegmanCarter1981} and Hoeffding's without-replacement inequality \cite{Hoeffding1963}, with every theorem formalized in Lean~4 \cite{deMouraUllrich21} over Mathlib \cite{mathlib20}; Barbosa et al.\ \cite{Barbosa2021SoK} survey the role of such artifacts in cryptography. Our $O(\sqrt{r/m})$ operation count is order-optimal among generic collision methods: Shoup's generic-group lower bound \cite{Shoup1997} gives $\Omega(\sqrt{r})$, and the automorphism-aware form $\Omega(\sqrt{r/m})$ follows by applying it to the quotient. \Cref{tab:prior-art} summarizes.
+Against this background, three gaps remain, and this paper closes them simultaneously: no prior analysis treats a non-reversible automorphism quotient with an arbitrary section and $\pi([0]) = 0$; no prior analysis of a $k$-adding walk achieves a clean $\sqrt{\cdot}$ bound without the $\sqrt{\log}$ loss of \cite{BosDudeanuJetchev2014}; and none removes the idealized hash model. We do so using $t$-wise independent polynomial hashing \cite{CarterWegman1979,WegmanCarter1981} and Hoeffding's without-replacement inequality \cite{Hoeffding1963}, with every theorem formalized in Lean~4 \cite{deMouraUllrich21} over Mathlib \cite{mathlib20}; Barbosa et al.\ \cite{Barbosa2021SoK} survey the role of such artifacts in cryptography. Our $O(\sqrt{r/m})$ operation count is order-optimal among generic discrete-logarithm algorithms even when the $\Lambda$-automorphism action is provided at zero cost (\Cref{prop:ggm-lower}). \Cref{tab:prior-art} summarizes.
+
+\begin{proposition}[Automorphism-aware generic-group lower bound]
+  \label{prop:ggm-lower}
+  In Shoup's generic-group model \cite{Shoup1997} for a prime-order cyclic group $\mathbb{G} \cong (\Zr, +)$ augmented with an unlimited zero-cost oracle for the action of a known automorphism subgroup $\Lambda \le (\Zr)^\times$ of order $m \ge 2$, any algorithm making at most $q$ group-addition (or subtraction) queries solves the discrete logarithm problem for uniform $d \in \Zr$ with probability at most
+  \[
+    \frac{m\binom{q + 2}{2} + q + 2}{r}.
+  \]
+  Consequently, achieving any constant success probability requires $q = \Omega(\sqrt{r/m})$ group operations.
+\end{proposition}
+
+\begin{proof}
+  Follow Shoup's formal-polynomial simulation \cite{Shoup1997}: replace the secret $d$ by an indeterminate $X$ and represent queried elements as linear polynomials $a + bX \in \Zr[X]$, starting from $f_0(X) := 1$ ($\gen$) and $f_1(X) := X$ ($\tgt$). Each of the $q$ group-addition or subtraction queries produces one new base polynomial $f_i(X)$ ($2 \le i \le q + 1$), and unlimited calls to the $\Lambda$-oracle expose only polynomials in $\bigcup_{i=0}^{q+1} \{g f_i(X) : g \in \Lambda\}$. The simulator assigns each distinct formal polynomial a fresh random encoding independently of $d$, and at the end samples $d \xleftarrow{\$} \Zr$.
+
+  The simulation is indistinguishable from the real oracle unless two distinct queried polynomials coincide at $d$: that is, $g_1 f_i(d) = g_2 f_j(d)$ for some $g_1, g_2 \in \Lambda$ and $0 \le i \le j \le q + 1$ with $g_1 f_i \neq g_2 f_j$ in $\Zr[X]$. For $i = j$ with $g_1 \neq g_2$, we have $(g_1 - g_2) f_i(d) = 0 \iff f_i(d) = 0$; since $f_0 \equiv 1$ has no root and each non-constant linear $f_i$ ($1 \le i \le q+1$) has at most one root in $\Zr$, this excludes at most $q + 1$ values of $d$. For $i < j$, rewriting the condition as $f_i(d) - g f_j(d) = 0$ with $g := g_1^{-1} g_2 \in \Lambda$ yields, for each of the $\binom{q+2}{2}$ pairs $(i, j)$ and $m$ choices of $g$, a nonzero linear polynomial with at most one root in $\Zr$, excluding at most $m\binom{q+2}{2}$ values. Conditioned on no bad root, the algorithm's output $d^*$ is independent of $d$, adding at most one further winning value $d = d^*$. A union bound over uniform $d \in \Zr$ gives the stated bound. (If point negation is also free when $-1 \notin \Lambda$, the same proof holds with $\Lambda$ replaced by $\langle \Lambda, -1 \rangle$ of order $2m$, preserving $q = \Omega(\sqrt{r/m})$.)
+\end{proof}
 
 \begin{table}[t]
   \centering
   \scriptsize
-  \setlength{\tabcolsep}{3.2pt}
+  \setlength{\tabcolsep}{3.0pt}
   \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-  \begin{tabular}{@{}L{2.3cm}L{1.55cm}L{2.0cm}L{1.75cm}L{1.45cm}L{2.0cm}L{1.6cm}L{0.95cm}@{}}
+  \begin{tabular}{@{}L{2.8cm}L{1.75cm}L{2.05cm}L{1.85cm}L{1.55cm}L{2.05cm}L{1.65cm}L{0.95cm}@{}}
     \toprule
     \textbf{Work} & \textbf{State space} & \textbf{Walk} & \textbf{Hash model} & \textbf{Addends} & \textbf{Group ops} & \textbf{Memory} & \textbf{Proof} \\
     \midrule
@@ -331,12 +346,12 @@ Throughout, $r$ is a prime and $\Lambda \le (\Zr)^\times$ is a multiplicative su
   \label{alg:rho}
   \KwIn{Prime-order group $\mathbb{G} = \langle \gen \rangle$ of order $r$; target $\tgt = d\gen$; automorphism group $\Lambda$, $|\Lambda| = m$; section $\rep$; parameters $k = \Theta(m\ln r)$ a power of two, $L = \lceil\ln r\rceil$, $M = \Theta(\sqrt{r/m}/\ln r)$; field $F = \F_{2^s}$ with $|S| \le 2^s$; embedding $\iota : S \hookrightarrow F$; balanced $\phi : F \to \mathrm{Fin}\,k$; DP target $A \subseteq F$ with $|A| = \lceil |F|/L \rceil$.}
   \KwOut{The discrete logarithm $d \in \Zr$, or $\bot$.}
-  \tcp{Setup: $k$ double-scalar multiplications, $\approx 1.5k\lceil\log_2 r\rceil$ group operations.}
+  \tcp{Setup: $k$ double-scalar multiplications via signed Straus--Shamir (JSF) \cite{Solinas2001}, $\approx 1.5k\lceil\log_2 r\rceil$ group ops.}
   Sample $k$ distinct nonzero pairs $(c_j, e_j)$; set $W_j \leftarrow c_j \gen + e_j \tgt$, so $R_j = c_j + d e_j$ \tcp*{\Cref{prop:addend-law}}
   Sample a hash seed $\mathbf{s} \xleftarrow{\$} F^{4(2L - 1)}$, writing $h_{\mathbf{s}} := \mathrm{polyHash}_{\iota,\phi,\mathbf{s}}$, and a DP key $(\alpha_{\mathrm{dp}}, \beta_{\mathrm{dp}}) \xleftarrow{\$} F^2$\;
   Initialize an empty distinguished-point table $\mathcal{T}$\;
   \For{$\alpha = 0, \dots, M - 1$}{
-    Sample $a_0, b_0 \xleftarrow{\$} \Zr$; compute $X_0 \leftarrow a_0 \gen + b_0 \tgt$ by the Straus--Shamir trick \cite{Straus64}\;
+    Sample $a_0, b_0 \xleftarrow{\$} \Zr$; compute $X_0 \leftarrow a_0 \gen + b_0 \tgt$ by signed Straus--Shamir (JSF) \cite{Straus64,Solinas2001}\;
     Canonicalize: find $g_0 \in \Lambda$ with $g_0 X_0 = \rep([X_0])$; set $(a, b, u) \leftarrow (g_0 a_0, g_0 b_0, [X_0])$\;
     \For{$i = 0, \dots, 2L - 1$}{
       \If{$\alpha_{\mathrm{dp}}\,\iota(u) + \beta_{\mathrm{dp}} \in A$}{
@@ -350,7 +365,7 @@ Throughout, $r$ is a prime and $\Lambda \le (\Zr)^\times$ is a multiplicative su
   \Return $\bot$\;
 \end{algorithm}
 
-Three implementation points are worth stating explicitly, since each corresponds to a hypothesis of \Cref{thm:dp-rho}. First, the returned expression matches \Cref{def:trails}: identifying the stored entry with trail $1$ and the current state with trail $2$ gives $(a' - a)(b - b')^{-1} = (a^{(1)}_{t_1} - a^{(2)}_{t_2})(b^{(2)}_{t_2} - b^{(1)}_{t_1})^{-1}$, so the index order is as written and not its reverse. Second, when the stored entry comes from the same trail, or when $b = b'$, the algorithm falls through and inserts; \Cref{thm:dp-rho}(4) and \Cref{thm:recovery} are stated for distinct trails $\alpha \neq \beta$, and $b = b'$ occurs with probability exactly $1/r$ over the starting coefficients. Third, the main loop runs over $i = 0, \dots, 2L-1$, so stored indices lie in $\{0, \dots, 2L-1\}$ exactly as \Cref{thm:dp-rho} requires. Costs: $M \cdot 2L$ walk additions, $M$ Straus--Shamir initializations of $\approx 1.5\lceil\log_2 r\rceil$ group operations each, $k$ setup multiplications, and $\approx 2M$ stored distinguished points; \Cref{tab:resources} evaluates these.
+Three implementation points are worth stating explicitly, since each corresponds to a hypothesis of \Cref{thm:dp-rho}. First, the returned expression matches \Cref{def:trails}: identifying the stored entry with trail $1$ and the current state with trail $2$ gives $(a' - a)(b - b')^{-1} = (a^{(1)}_{t_1} - a^{(2)}_{t_2})(b^{(2)}_{t_2} - b^{(1)}_{t_1})^{-1}$, so the index order is as written and not its reverse. Second, when the stored entry comes from the same trail, or when $b = b'$, the algorithm falls through and inserts; \Cref{thm:dp-rho}(4) and \Cref{thm:recovery} are stated for distinct trails $\alpha \neq \beta$, and $b = b'$ occurs with probability exactly $1/r$ over the starting coefficients. Third, the main loop runs over $i = 0, \dots, 2L-1$, so stored indices lie in $\{0, \dots, 2L-1\}$ exactly as \Cref{thm:dp-rho} requires. Costs: $M \cdot 2L$ walk additions, $M$ signed Straus--Shamir (Joint Sparse Form \cite{Solinas2001}) initializations of $\approx 1.5\lceil\log_2 r\rceil$ group operations each (using free elliptic-curve point negation; unsigned binary Straus--Shamir costs $\approx 1.75\lceil\log_2 r\rceil$), $k$ setup multiplications under the same model, and $\approx 2M$ stored distinguished points; \Cref{tab:resources} evaluates these.
 
 % =========================================================================
 \section{Quotient-Native Non-Reversible Spectral Theory}
@@ -467,6 +482,24 @@ We first record the three pieces of weighted operator calculus the rest of the p
   Since $m \ge 2$ we have $2 \neq 0$ in $\Zr$, so $\theta_2 : S \to S$, $\theta_2([x]) := [2x]$, is a well-defined bijection with inverse $[x] \mapsto [2^{-1}x]$, and it preserves $\muorb$ because $|[2x]| = |[x]|$. Hence $(Df)(u) = f(\theta_2(u))$ is unitary on $L^2(\muorb)$ and $\|Q_0 D Q_0 f\|_{\muorb} \le \|D Q_0 f\|_{\muorb} = \|Q_0 f\|_{\muorb} \le \|f\|_{\muorb}$. The triangle inequality gives the stated contraction, and the abstract argument in the proof of \Cref{thm:contraction} applies to the nonnegative row-stochastic matrix $P_{\mathrm{dbl}}$.
 \end{proof}
 
+\begin{lemma}[Weighted pairing bound]
+  \label{lem:master-pairing}
+  Assume the hypotheses of \Cref{thm:contraction} with $\gamma < 1$, and let $\pi$ be the stationary distribution of $P$. For every $t \in \N$, $u \in S$, and $f : S \to \R$, setting $d_u(w) := (\mathbf{1}_{w=u} - \pi(w))/\muorb(w)$,
+  \[
+    \Bigl|\sum_{v \in S}\bigl(P^t(u,v) - \pi(v)\bigr)f(v)\Bigr| \le \|d_u\|_{\muorb}\,\gamma^t\,\|f\|_{\muorb},
+    \qquad
+    \Bigl\|\frac{P^t(u,\cdot) - \pi}{\muorb}\Bigr\|_{\muorb} \le \|d_u\|_{\muorb}\,\gamma^t.
+  \]
+\end{lemma}
+
+\begin{proof}
+  Since $\pi P^t = \pi$, rewriting in $L^2(\muorb)$ gives
+  \[
+    \sum_{v \in S}\bigl(P^t(u,v) - \pi(v)\bigr)f(v) = \sum_{w \in S}(\mathbf{1}_{w=u} - \pi(w))(P^t f)(w) = \langle d_u, P^t f\rangle_{\muorb}.
+  \]
+  At $t = 0$, Cauchy--Schwarz bounds this by $\|d_u\|_{\muorb}\|f\|_{\muorb}$. For $t \ge 1$, $\sum_w \muorb(w) d_u(w) = 0$ gives $Q_0 d_u = d_u$, so \Cref{prop:power-identity,thm:contraction} yield $|\langle d_u, P^t f\rangle_{\muorb}| = |\langle d_u, T^t f\rangle_{\muorb}| \le \|d_u\|_{\muorb}\,\gamma^t\,\|f\|_{\muorb}$. Taking $f := (P^t(u,\cdot) - \pi)/\muorb$ yields the second inequality by duality.
+\end{proof}
+
 \begin{theorem}[Mixing, stationary $\chi^2$, and uniform-in-$t$ defect control]
   \label{thm:mixing}
   Assume the hypotheses of \Cref{thm:contraction} with $\gamma < 1$, let $\pi$ be the stationary distribution of $P$, and define
@@ -503,20 +536,11 @@ We first record the three pieces of weighted operator calculus the rest of the p
   \]
   which is (4). For (3), set $h_\pi := \pi/\muorb - 1$; then $Q_0 h_\pi = h_\pi$ and $\pi P = \pi$ give $h_\pi = \delta_{\mathrm{col}} + T^* h_\pi$, so $\|h_\pi\|_{\muorb} \le \|\delta_{\mathrm{col}}\|_{\muorb} + \gamma\|h_\pi\|_{\muorb}$ and $\sqrt{\chi^2} = \|h_\pi\|_{\muorb} \le \|\delta_{\mathrm{col}}\|_{\muorb}/(1-\gamma) \le \varepsilon$. Cauchy--Schwarz then gives $\sum_u|\pi(u) - \muorb(u)| = \sum_u \sqrt{\muorb(u)}\cdot\sqrt{\muorb(u)}|h_\pi(u)| \le \sqrt{\chi^2}$.
 
-  \emph{Parts (1) and (2).} For $t \in \N$, $u \in S$ and $f : S \to \R$, put $d(w) := (\mathbf{1}_{w=u} - \pi(w))/\muorb(w)$. Since $\pi P^t = \pi$,
+  \emph{Parts (1) and (2).} Let $d_u(w) := (\mathbf{1}_{w=u} - \pi(w))/\muorb(w)$. For (2), apply \Cref{lem:master-pairing} with $f := \mathbf{1}_{\{v\}}$, so $\|f\|_{\muorb} = \sqrt{\muorb(v)}$, and split $d_u = d_1 - h_\pi$ with $d_1(w) := \mathbf{1}_{w=u}/\muorb(w) - 1$; expanding gives $\|d_1\|_{\muorb}^2 = 1/\muorb(u) - 1 \le 1/\muorb(u)$, so $\|d_u\|_{\muorb} \le \muorb(u)^{-1/2} + \sqrt{\chi^2}$. For (1), take $f(v) := \pm\frac12$ matching the sign of $P^t(u,v) - \pi(v)$, so $\|f\|_{\muorb} = \frac12$; since $1/\muorb(w) \le r$, $(a-b)^2 \le a^2 + b^2$ for $a, b \ge 0$, and $\sum_w \pi(w)^2 \le 1$,
   \[
-    \sum_{v}\bigl(P^t(u,v) - \pi(v)\bigr)f(v) = \sum_w (\mathbf{1}_{w=u} - \pi(w))(P^t f)(w) = \langle d, P^t f\rangle_{\muorb}.
+    \|d_u\|_{\muorb}^2 = \sum_w \frac{(\mathbf{1}_{w=u} - \pi(w))^2}{\muorb(w)} \le r\sum_w\bigl(\mathbf{1}_{w=u}^2 + \pi(w)^2\bigr) \le 2r \le 4r,
   \]
-  At $t = 0$, Cauchy--Schwarz bounds this by $\|d\|_{\muorb}\|f\|_{\muorb}$. For $t \ge 1$, $\sum_w \muorb(w)d(w) = 0$ gives $Q_0 d = d$, so \Cref{prop:power-identity} yields $\langle d, P^t f\rangle_{\muorb} = \langle d, T^t f\rangle_{\muorb}$ and hence
-  \begin{equation}
-    \label{eq:master-pairing}
-    \Bigl|\sum_{v}\bigl(P^t(u,v) - \pi(v)\bigr)f(v)\Bigr| \le \|d\|_{\muorb}\,\gamma^t\,\|f\|_{\muorb}.
-  \end{equation}
-  For (2) take $f := \mathbf{1}_{\{v\}}$, so $\|f\|_{\muorb} = \sqrt{\muorb(v)}$, and split $d = d_1 - h_\pi$ with $d_1(w) := \mathbf{1}_{w=u}/\muorb(w) - 1$; expanding gives $\|d_1\|_{\muorb}^2 = 1/\muorb(u) - 1 \le 1/\muorb(u)$, so $\|d\|_{\muorb} \le \muorb(u)^{-1/2} + \sqrt{\chi^2}$. For (1) take $f(v) := \pm\frac12$ matching the sign of $P^t(u,v) - \pi(v)$, so $\|f\|_{\muorb} = \frac12$; since $1/\muorb(w) \le r$, $(a-b)^2 \le a^2 + b^2$ for $a, b \ge 0$, and $\sum_w \pi(w)^2 \le 1$,
-  \[
-    \|d\|_{\muorb}^2 = \sum_w \frac{(\mathbf{1}_{w=u} - \pi(w))^2}{\muorb(w)} \le r\sum_w\bigl(\mathbf{1}_{w=u}^2 + \pi(w)^2\bigr) \le 2r \le 4r,
-  \]
-  so $\|d\|_{\muorb} \le 2\sqrt{r}$ and \eqref{eq:master-pairing} gives (1).
+  so $\|d_u\|_{\muorb} \le 2\sqrt{r}$ and \Cref{lem:master-pairing} gives (1) (retaining $\le 4r$ to match the formalized constant $\sqrt{r}\,\gamma^t$; keeping $2r$ sharpens it to $\frac{1}{\sqrt{2}}\sqrt{r}\,\gamma^t$).
 \end{proof}
 
 % =========================================================================
@@ -524,7 +548,7 @@ We first record the three pieces of weighted operator calculus the rest of the p
 \label{sec:ramp}
 % =========================================================================
 
-Take $m = 2$ and the minimal-representative section $\rep([x]) = \min(x, r - x)$, the choice made by essentially every negation-map implementation. Normalize a representative to $u := 2\rep(\cdot)/r \in [0,1]$ and an addend to $\sigma$ on the same scale. A step adds $\sigma$ and then folds: the successor is $u + \sigma$ when that lies in $[0,1]$, and $2 - u - \sigma$ or $-(u+\sigma)$ otherwise. Two cases are relevant.
+Take $m = 2$ and the minimal-representative section $\rep([x]) = \min(x, r - x)$, the choice made by essentially every negation-map implementation. Normalize a representative to $u := 2\rep(\cdot)/(r-1) \in [0,1]$ (agreeing with $2\rep(\cdot)/r$ up to $O(1/r)$ for large odd prime $r$) and an addend to $\sigma$ on the same scale. A step adds $\sigma$ and then folds: the successor is $u + \sigma$ when that lies in $[0,1]$, and $2 - u - \sigma$ or $-(u+\sigma)$ otherwise. Two cases are relevant.
 
 If the addend is \emph{canonicalized}, meaning $R_j \in \mathrm{range}(\rep)$, then in the limit $\sigma$ is uniform on $[0,1]$. For $\sigma \le 1 - u$ the successor is $v = u + \sigma$, contributing unit density on $[u, 1]$; for $\sigma > 1 - u$ it is $v = 2 - u - \sigma$, contributing unit density on $[1 - u, 1)$. The total successor density is therefore
 \[
@@ -577,19 +601,23 @@ and $K_p$ is the continuum limit of the minimal-representative quotient kernel a
   Substituting $p = 1$ into \Cref{thm:ramp} gives $\rho_1(v) = 1 + (2v-1) = 2v$, bias $1/4$ and $\kappa = 1 + 1/3$. For the collision statement, write $\pi(u) = \muorb(u)\rho(u)$ with $\rho$ the density of $\pi$ against $\muorb$. Two independent draws from $\pi$ agree with probability $\sum_u \pi(u)^2 = \sum_u \muorb(u)^2\rho(u)^2$, which for $\muorb \equiv 1/N$ away from $[0]$ is $N^{-1}\sum_u \muorb(u)\rho(u)^2 \to \kappa/N$, against $1/N$ for $\rho \equiv 1$. The birthday threshold scales as the inverse square root of the per-pair collision probability.
 \end{proof}
 
-\Cref{cor:p1} is a statement about the idealized birthday count under the true stationary law, not about the bounds proved in \Cref{sec:collision}: the lower bounds of \Cref{thm:basic-rho,thm:dp-rho} do not exploit $\kappa > 1$, and are therefore conservative by this factor. \Cref{sec:numerics} checks the law against the exact finite-$r$ kernel; at $r = 10007$ the fitted density is $-0.003 + 2.006u$ against the predicted $2u$, with $\kappa$ and the bias both matching to under $1\%$.
+\Cref{cor:p1} is a statement about the idealized birthday count under the true stationary law, not about the bounds proved in \Cref{sec:collision}: the lower bounds of \Cref{thm:basic-rho,thm:dp-rho} do not exploit $\kappa > 1$, and are therefore conservative by this factor. \Cref{sec:numerics} checks the law against the exact finite-$r$ kernel; at $r = 10007$ and $p = 1$, the fitted density is $+0.028 + 1.944u$ at $k = 128$ ($\kappa = 1.3159$ vs.\ $1.3333$, $-1.3\%$; TV bias $0.2440$ vs.\ $0.2500$, $-2.4\%$) and $-0.003 + 2.006u$ at $k = 32$ ($\kappa = 1.3374$, $+0.3\%$; TV bias $0.2556$, $+2.2\%$).
 
-\begin{theorem}[Zero in-degree at {$[0]$}]
+\begin{theorem}[Column sum and zero in-degree at {$[0]$}]
   \label{thm:zero-indegree}
-  Let $r$ be prime, $m = |\Lambda| \ge 2$ even, $\rep$ a section, $k \ge 1$ and $R : \mathrm{Fin}\,k \to \Zr$. Then
-  \[
-    \sum_{u \in S} P(u, [0]) = \frac{\#\{j \in \mathrm{Fin}\,k : -R_j \in \mathrm{range}(\rep)\}}{k}.
-  \]
-  In particular, if $R_j \neq 0$ and $R_j \in \mathrm{range}(\rep)$ for every $j$, then $P(u, [0]) = 0$ for all $u$, and every stationary vector $\pi$ has $\pi([0]) = 0$.
+  Let $r$ be prime, $m = |\Lambda| \ge 2$, $\rep$ a section, $k \ge 1$ and $R : \mathrm{Fin}\,k \to \Zr$.
+  \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+    \item Without any parity assumption on $m$,
+      \[
+        \sum_{u \in S} P(u, [0]) = \frac{\#\{j \in \mathrm{Fin}\,k : -R_j \in \mathrm{range}(\rep)\}}{k}.
+      \]
+    \item If in addition $m$ is even and $R_j \in \mathrm{range}(\rep) \setminus \{0\}$ for every $j$, then $P(u, [0]) = 0$ for all $u \in S$, and every stationary vector $\pi$ has $\pi([0]) = 0$.
+  \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-  Since $[\rep(u) + R_j] = [0] \iff \rep(u) = -R_j$ and $\rep$ is injective, summing over $u$ contributes $1$ if $-R_j \in \mathrm{range}(\rep)$ and $0$ otherwise, giving the identity. When $m$ is even, $-1 \in \Lambda$, so $[-R_j] = [R_j]$. If $R_j \neq 0$ and both $R_j, -R_j \in \mathrm{range}(\rep)$, then injectivity of $[\cdot]$ on $\mathrm{range}(\rep)$ forces $R_j = -R_j$, i.e.\ $2R_j = 0$, contradicting $2 \neq 0$ in $\Zr$. Hence $-R_j \notin \mathrm{range}(\rep)$ for every $j$, so $P(u,[0]) = 0$ and $\pi([0]) = \sum_u \pi(u)P(u,[0]) = 0$.
+  (a) Since $[\rep(u) + R_j] = [0] \iff \rep(u) = -R_j$ and $\rep$ is injective, summing over $u$ contributes $1$ if $-R_j \in \mathrm{range}(\rep)$ and $0$ otherwise, giving the identity independently of the parity of $m$ (formalized unconditionally as \leanref{colSum\_zero\_eq} in \leanmod{M2/ContinuumRamp.lean}).
+  (b) When $m$ is even, $-1 \in \Lambda$, so $[-R_j] = [R_j]$. If $R_j \neq 0$ and both $R_j, -R_j \in \mathrm{range}(\rep)$, then injectivity of $[\cdot]$ on $\mathrm{range}(\rep)$ forces $R_j = -R_j$, i.e.\ $2R_j = 0$, contradicting $2 \neq 0$ in $\Zr$. Hence $-R_j \notin \mathrm{range}(\rep)$ for every $j$, so $P(u,[0]) = 0$ and $\pi([0]) = \sum_u \pi(u)P(u,[0]) = 0$.
 \end{proof}
 
 % =========================================================================
@@ -621,9 +649,20 @@ Throughout this section $r$ is prime, $m = |\Lambda| \ge 2$ is even and $k \ge 1
   \]
 \end{proof}
 
-\begin{remark}[The factor $\sqrt{m}$ is not attained in the reversible regime]
+\begin{remark}[Orthogonal eigenbasis and exact norm for all $m \ge 2$]
+  \label{rem:lumpable-allm}
+  The even-$m$ standing hypothesis of this section is used in \Cref{prop:lumpable} \emph{only} for reversibility and for the reality of $\widehat{C}_R(a)$ (both rely on $-1 \in \Lambda$ and fail at odd $m$ such as $m = 3$). For \emph{every} $m = |\Lambda| \ge 2$ (odd or even) and any $\Lambda$-invariant $R$, the same calculation shows that $P$ is section-independent, preserves $\muorb$ (since $(\muorb P)(v) = \frac{1}{rk}\sum_j \#\{x \in \Zr : x + R_j \in v\} = \frac{|v|}{r} = \muorb(v)$), and satisfies $P f_a = \widehat{C}_R(a) f_a$. Moreover, writing $\Pi_\Lambda\chi_a = \frac{1}{m}\sum_{g\in\Lambda}\chi_{ga}$, character orthogonality on $\Zr$ gives
+  \[
+    \langle f_a, f_b \rangle_{\muorb}
+    = \frac{1}{r}\sum_{x \in \Zr}\overline{(\Pi_\Lambda\chi_a)(x)}\,(\Pi_\Lambda\chi_b)(x)
+    = \frac{1}{m^2}\#\{(g,g') \in \Lambda^2 : g a = g' b\},
+  \]
+  which vanishes whenever $[a] \neq [b]$ and equals $1/|[a]| > 0$ when $[a] = [b]$. Picking one representative $a$ from each of the $N$ orbits in $S$ therefore gives a full $\muorb$-orthogonal eigenbasis of $P$ on $\C^S$. Hence $P$ is normal in $L^2(\muorb)$ for every $m \ge 2$ (even when non-reversible at odd $m$), and the exact operator norm of $Q_0 P Q_0$ on $L^2(\muorb)$ equals $\max_{[a]\neq [0]}|\widehat{C}_R(a)| = \lCay(R)$.
+\end{remark}
+
+\begin{remark}[The factor $\sqrt{m}$ is not attained for $\Lambda$-invariant pools]
   \label{rem:sqrtm}
-  \Cref{prop:lumpable} already shows that \Cref{thm:contraction} is not tight. For $\Lambda$-invariant $R$ the functions $\{f_a\}$ form a full eigenbasis of $P$ with eigenvalues $\widehat{C}_R(a)$, so the true contraction factor of $Q_0 P Q_0$ is exactly $\lCay(R)$, not $\sqrt{m}\,\lCay(R)$. \Cref{sec:numerics} measures $\|Q_0PQ_0\|_{L^2(\muorb)}$ exactly across $36$ configurations and finds the ratio to $\lCay(R)$ never exceeds $1.16$, against the proved ceiling $\sqrt{6} \approx 2.449$ at $m = 6$; \Cref{conj:sqrtm} records what a sharper bound would buy.
+  \Cref{rem:lumpable-allm} already shows that \Cref{thm:contraction} is not tight: for $\Lambda$-invariant $R$ (at any $m \ge 2$), the $\muorb$-orthogonal eigenbasis $\{f_a\}$ forces $\|Q_0 P Q_0\|_{L^2(\muorb)} = \lCay(R)$ identically, not $\sqrt{m}\,\lCay(R)$. \Cref{sec:numerics} measures $\|Q_0PQ_0\|_{L^2(\muorb)}$ exactly across $54$ configurations and finds the ratio to $\lCay(R)$ never exceeds $1.160$, against the proved ceiling $\sqrt{6} \approx 2.449$ at $m = 6$; \Cref{conj:sqrtm} records what a sharper bound would buy.
 \end{remark}
 
 \begin{proposition}[$m$-fold and $m^2$-fold trap multiplicities]
@@ -633,7 +672,7 @@ Throughout this section $r$ is prime, $m = |\Lambda| \ge 2$ is even and $k \ge 1
     \item for every index $j_0$ and every $g_1 \in \Lambda$ there exists $j_1$ closing a fruitless $2$-cycle with twists $(g_1, g_1^{-1})$;
     \item for all $j_0, j_1$ and all $g_1, g_2, g_3 \in \Lambda$ there exist $j_2, j_3$ closing a fruitless $4$-cycle with twists $(g_1, g_2, g_3, (g_3g_2g_1)^{-1})$.
   \end{enumerate}
-  Since the closing index is produced for \emph{each} free twist, and the free twists number $m$ in case (1) and $m^2$ in case (2) once $g_3$ is determined by the closure condition, symmetrizing the pool multiplies the number of $2$-cycle closures by $m$ and of $4$-cycle closures by $m^2$ relative to a pool with no $\Lambda$-structure, where a given index pattern closes for at most one twist assignment.
+  Consequently, when $R$ is injective and nonzero, each $j_0$ admits $m$ distinct closing $2$-cycle index patterns $j_1$ (each realized by one twist), and each $(j_0, j_1)$ admits $m^2$ distinct closing $4$-cycle index patterns $(j_2, j_3)$ (each realized by $m$ twist assignments)---multiplying the number of closing index patterns by $m$ and $m^2$, respectively, relative to a pool with no $\Lambda$-structure.
 \end{proposition}
 
 \begin{proof}
@@ -641,7 +680,7 @@ Throughout this section $r$ is prime, $m = |\Lambda| \ge 2$ is even and $k \ge 1
   \[
     (g_3g_2g_1)^{-1}\Bigl(g_3\bigl(g_2(g_1(z_0 + f_{j_0}) + f_{j_1}) - g_2g_1f_{j_0}\bigr) - g_3g_2f_{j_1}\Bigr) = z_0.
   \]
-  In (1) the twist $g_1$ ranges freely over $\Lambda$, giving $m$ distinct closures; in (2) the pair $(g_1, g_2)$ ranges freely over $\Lambda^2$ and $g_3$ is then free as well with the last twist determined, giving the stated $m^2$ count once the index pattern $(j_0, j_1)$ is fixed.
+  When $R$ is injective and nonzero, $g \mapsto g R_j$ is injective on $\Lambda$. In (1) the closure $f_{j_1} = -g_1 f_{j_0}$ therefore makes $g_1 \mapsto j_1$ injective, so each $j_0$ admits $m$ distinct closing index patterns $j_1$ (each closing for a single twist $g_1$). In (2) the triple $(g_1, g_2, g_3)$ ranges freely over $\Lambda^3$ (with the fourth twist fixed to $(g_3 g_2 g_1)^{-1}$), but the closing indices $(j_2, j_3)$ depend on $(g_1, g_2, g_3)$ only through $(g_2 g_1,\, g_3 g_2)$. Because $\Lambda$ is abelian, the map $\Lambda^3 \to \Lambda^2$, $(g_1, g_2, g_3) \mapsto (g_2 g_1, g_3 g_2)$, is surjective and $m$-to-one (for any target $(a, b) \in \Lambda^2$ and any $g_2 \in \Lambda$, uniquely $g_1 = g_2^{-1} a$ and $g_3 = b g_2^{-1}$), so each $(j_0, j_1)$ admits exactly $m^2$ distinct closing index patterns $(j_2, j_3)$, each realized by $m$ twist assignments.
 \end{proof}
 
 \begin{lemma}[Two-step survival contraction on finite product spaces]
@@ -672,7 +711,7 @@ Throughout this section $r$ is prime, $m = |\Lambda| \ge 2$ is even and $k \ge 1
 
 \begin{remark}
   \label{rem:survival-weak}
-  \Cref{thm:survival} is sharp as stated. The frozen Lean statements record the slightly weaker ceilings $\bigl(1 - \frac{1-1/k}{mk}\bigr)^K$ and $\bigl(1 - \frac{1-1/k}{k}\bigr)^K$, which are implied by the bounds above since $1 - 1/k \le 1$; the weaker form was chosen there to keep a single uniform shape across both instantiations. Both forms are vacuous at $k = 1$, as they must be, since a single addend makes the walk deterministic with no choice to lose.
+  \Cref{thm:survival} is stated in its strongest proved form; in fact the Lean formalization establishes these same sharp ceilings $(1 - 1/(mk))^K$ and $(1 - 1/k)^K$ internally (\leanmod{M2/Survival.lean}, via \leanref{pi\_walk\_survival\_le} inside \leanref{survival\_step\_rand\_rep} and \leanref{survival\_step\_m3}) before weakening them to the bundled Lean statements $\bigl(1 - \frac{1-1/k}{mk}\bigr)^K$ and $\bigl(1 - \frac{1-1/k}{k}\bigr)^K$, which follow from $1 - 1/k \le 1$. The bundled forms become vacuous ($1^K = 1$) at $k = 1$ solely because of the $(1 - 1/k)$ numerator; by contrast, part~(1) of \Cref{thm:survival} remains non-vacuous at $k = 1$, giving $(1 - 1/m)^K$ because the section $\rep$ is also randomized (while part~(2)'s hypothesis of a $\Lambda$-invariant nonzero $R$ is impossible at $k = 1$ when $m \ge 2$).
 \end{remark}
 
 % =========================================================================
@@ -714,7 +753,7 @@ Throughout this section $r$ is prime, $m = |\Lambda| \ge 2$ is even and $k \ge 1
   Induction on $n < L$ shows that $\bigl(\forall i, n,\ \mathrm{rhoTrail}(h, [x_0(i)], n) = \tau_i(n)\bigr)$ holds if and only if $\bigl(\forall i,\ [x_0(i)] = \tau_i(0)\bigr)\wedge\bigl(\forall u \in U,\ h(u) \in A(u)\bigr)$; incompatible coalescing branches give $A(u) = \emptyset$ identically under both models. Since $x_0$ is independent of the hash, both joint probabilities factor as $\Prob_{x_0}[\forall i,\ [x_0(i)] = \tau_i(0)]$ times $\Prob[\forall u \in U,\ h(u) \in A(u)]$. Under $\mathrm{polyHash}$, summing the count of \Cref{thm:twise} at $q_0 \le t$ over $y \in \prod_{u\in U}A(u)$ gives $\prod_{u\in U}|A(u)|/k^{q_0}$; under a full random oracle the probability is $\bigl(\prod_{u\in U}|A(u)|\bigr)k^{N-q_0}/k^N = \prod_{u\in U}|A(u)|/k^{q_0}$.
 \end{proof}
 
-The form of \Cref{thm:twise} with $q_0 \le t$---rather than $q_0 = t$---is what \Cref{thm:qtrail} needs, since the queried set $U$ is typically much smaller than $t$ when trails coalesce. The frozen Lean statement records the specialization $q_0 = t$; the general form is the lemma from which it is derived there (\leanref{polyHash\_mwise\_indep\_of\_le}).
+The form of \Cref{thm:twise} with $q_0 \le t$---rather than $q_0 = t$---is what \Cref{thm:qtrail} needs, since the queried set $U$ is typically much smaller than $t$ when trails coalesce. The bundled Lean statement records the specialization $q_0 = t$; the general form is the lemma from which it is derived there (\leanref{polyHash\_mwise\_indep\_of\_le}).
 
 % =========================================================================
 \section{Trail Concentration}
@@ -732,7 +771,7 @@ Throughout this section $r$ is prime, $m = |\Lambda| \ge 2$, $\rep$ is any secti
 \end{lemma}
 
 \begin{proof}
-  Injectivity of $R$ makes $j \mapsto \rep(u) + R_j$ inject $\{j : [\rep(u)+R_j] = v\}$ into the orbit $v$, of size $|v| \le m$ (and size $1$ for $v = [0]$), giving $P(u,v) \le m/k$ and $P(u,[0]) \le 1/k$. For $\ell = \ell' + 1 \ge 1$, $P^{\ell'+1}(u,v) = \sum_w P^{\ell'}(u,w)P(w,v) \le \frac{m}{k}\sum_w P^{\ell'}(u,w) = m/k$. \Cref{thm:zero-indegree} gives $\sum_u P(u,[0]) \le k/k = 1$. Finally $R_j \neq 0$ gives $\rep(u) + R_j \neq \rep(u)$, so the same injection lands in $u \setminus\{\rep(u)\}$, of size $|u| - 1 \le m-1$.
+  Injectivity of $R$ makes $j \mapsto \rep(u) + R_j$ inject $\{j : [\rep(u)+R_j] = v\}$ into the orbit $v$, of size $|v| \le m$ (and size $1$ for $v = [0]$), giving $P(u,v) \le m/k$ and $P(u,[0]) \le 1/k$. For $\ell = \ell' + 1 \ge 1$, $P^{\ell'+1}(u,v) = \sum_w P^{\ell'}(u,w)P(w,v) \le \frac{m}{k}\sum_w P^{\ell'}(u,w) = m/k$. \Cref{thm:zero-indegree}(a) (which requires no parity assumption on $m$) gives $\sum_u P(u,[0]) \le k/k = 1$. Finally $R_j \neq 0$ gives $\rep(u) + R_j \neq \rep(u)$, so the same injection lands in $u \setminus\{\rep(u)\}$, of size $|u| - 1 \le m-1$.
 \end{proof}
 
 \begin{lemma}[Uniform bilinear $L^2(\muorb)$ bounds]
@@ -820,13 +859,13 @@ Throughout this section $r$ is prime, $m = |\Lambda| \ge 2$, $\rep$ is any secti
   \]
   We bound the two sums separately, factoring out $\frac{m}{r}L^2(1+\varepsilon^2) = \frac{L^2}{N}(1 + \frac{m-1}{r})(1+\varepsilon^2)$ by \eqref{eq:card-ids}.
 
-  \emph{Same-order.} Split at $n_1 + n_2 \le j_1$ versus $n_1 + n_2 \ge j_1 + 1$. In the first range, \Cref{lem:row-mass} ($P^{n_2}(u,v) \le m/k$) and \Cref{lem:bilinear-l2} give $p_{\mathrm{same}}(q) \le \frac{m}{k}\sum_u\nu_{t_1}(u)\nu_{t_1'}(u) \le \frac{m}{k}\frac{m}{r}(1+\varepsilon^2)$, and there are at most $L^2\binom{j_1}{2}$ such $q$, contributing $\binom{j_1}{2}\frac{m}{k}$. In the second range, splitting $P^n(u,\cdot)/\muorb = \pi/\muorb + (P^n(u,\cdot) - \pi)/\muorb$ and applying \eqref{eq:master-pairing} with $\|(\delta_u - \pi)/\muorb\|_{\muorb} \le \muorb(u)^{-1/2} + \varepsilon$ gives $\|P^n(u,\cdot)/\muorb\|_{\muorb} \le \sqrt{1+\varepsilon^2} + (\muorb(u)^{-1/2}+\varepsilon)\gamma^n \le A_{\max} + \gamma^n/\sqrt{\muorb(u)}$, using $\gamma^n \le \gamma$. Cauchy--Schwarz over $v$ with $\muorb(v) \le m/r$ gives
+  \emph{Same-order.} Split at $n_1 + n_2 \le j_1$ versus $n_1 + n_2 \ge j_1 + 1$. In the first range, \Cref{lem:row-mass} ($P^{n_2}(u,v) \le m/k$) and \Cref{lem:bilinear-l2} give $p_{\mathrm{same}}(q) \le \frac{m}{k}\sum_u\nu_{t_1}(u)\nu_{t_1'}(u) \le \frac{m}{k}\frac{m}{r}(1+\varepsilon^2)$, and there are at most $L^2\binom{j_1}{2}$ such $q$, contributing $\binom{j_1}{2}\frac{m}{k}$. In the second range, splitting $P^n(u,\cdot)/\muorb = \pi/\muorb + (P^n(u,\cdot) - \pi)/\muorb$ and applying \Cref{lem:master-pairing} with $\|(\delta_u - \pi)/\muorb\|_{\muorb} \le \muorb(u)^{-1/2} + \varepsilon$ gives $\|P^n(u,\cdot)/\muorb\|_{\muorb} \le \sqrt{1+\varepsilon^2} + (\muorb(u)^{-1/2}+\varepsilon)\gamma^n \le A_{\max} + \gamma^n/\sqrt{\muorb(u)}$, using $\gamma^n \le \gamma$. Cauchy--Schwarz over $v$ with $\muorb(v) \le m/r$ gives
   \[
     \sum_{v}P^{n_1}(u,v)P^{n_2}(u,v) \le \frac{m}{r}\Bigl(\frac{\gamma^{n_1+n_2}}{\muorb(u)} + A_{\max}\frac{\gamma^{n_1}+\gamma^{n_2}}{\sqrt{\muorb(u)}} + A_{\max}^2\Bigr),
   \]
   and summing over $u$ via \Cref{lem:bilinear-l2} gives $p_{\mathrm{same}}(q) \le \frac{m}{r}(1+\varepsilon^2)\bigl(\gamma^{n_1+n_2} + A_{\max}\sqrt{m/r}(\gamma^{n_1}+\gamma^{n_2}) + A_{\max}^2m/r\bigr)$. Summing over $q$ with $n_1 + n_2 \ge j_1+1$: for each $j \in [j_1+1, 2L]$ there are at most $j-1$ pairs $(n_1,n_2)$ summing to $j$, and telescoping $F(n) := \gamma^{n+1}(n - (n-1)\gamma)$, which satisfies $F(n) - F(n+1) = n\gamma^{n+1}(1-\gamma)^2$, gives $\sum\gamma^{n_1+n_2} \le L^2F(j_1)/(1-\gamma)^2$. Next, $|\mathrm{ordPairs}(L)| \le L^2/2$ and $\sum_{p \in \mathrm{ordPairs}(L)}\gamma^{p_2-p_1} \le L\gamma/(1-\gamma)$ give $\sum(\gamma^{n_1}+\gamma^{n_2}) \le L^3\gamma/(1-\gamma)$; we retain a factor $2$ of slack here, bounding this by $2L^3\gamma/(1-\gamma)$, so that the collected expression is literally $\dsame{L, j_1}$---the sharper constant would halve its third term. Finally $|\mathrm{ordPairs}(L)|^2 \le L^4/4$ handles the last term, and collecting all four gives $\dsame{L, j_1}$.
 
-  \emph{Reverse-order.} Split at $\max(n_1,n_2) \le j_2$ versus $\max(n_1,n_2) \ge j_2+1$. In the first range, bounding $P^{n_2}(v,u) \le m/k$ and collapsing $\sum_u\nu_{t_1}(u)P^{n_1}(u,v) = \nu_{t_1+n_1}(v)$ gives $p_{\mathrm{rev}}(q) \le \frac{m}{k}\frac{m}{r}(1+\varepsilon^2)$; there are at most $L^2j_2^2$ such $q$, contributing $j_2^2m/k$. In the second range assume $n_1 \le n_2$ by symmetry (otherwise swap $(u, t_1, n_1) \leftrightarrow (v, t_1', n_2)$) and split $P^{n_2}(v,u) = \pi(u) + (P^{n_2}(v,u) - \pi(u))$ into $p_{\mathrm{rev}} = I_\pi + I_E$. For $I_\pi$, writing $\sum_v P^{n_1}(u,v)\nu_{t_1'}(v) = \sum_v\pi(v)\nu_{t_1'}(v) + \sum_v(P^{n_1}(u,v)-\pi(v))\nu_{t_1'}(v)$ and applying \eqref{eq:master-pairing} and \Cref{lem:bilinear-l2} ($\|\nu_{t_1'}\|_{\muorb} \le \frac{m}{r}\sqrt{1+\varepsilon^2}$),
+  \emph{Reverse-order.} Split at $\max(n_1,n_2) \le j_2$ versus $\max(n_1,n_2) \ge j_2+1$. In the first range, bounding $P^{n_2}(v,u) \le m/k$ and collapsing $\sum_u\nu_{t_1}(u)P^{n_1}(u,v) = \nu_{t_1+n_1}(v)$ gives $p_{\mathrm{rev}}(q) \le \frac{m}{k}\frac{m}{r}(1+\varepsilon^2)$; there are at most $L^2j_2^2$ such $q$, contributing $j_2^2m/k$. In the second range assume $n_1 \le n_2$ by symmetry (otherwise swap $(u, t_1, n_1) \leftrightarrow (v, t_1', n_2)$) and split $P^{n_2}(v,u) = \pi(u) + (P^{n_2}(v,u) - \pi(u))$ into $p_{\mathrm{rev}} = I_\pi + I_E$. For $I_\pi$, writing $\sum_v P^{n_1}(u,v)\nu_{t_1'}(v) = \sum_v\pi(v)\nu_{t_1'}(v) + \sum_v(P^{n_1}(u,v)-\pi(v))\nu_{t_1'}(v)$ and applying \Cref{lem:master-pairing} and \Cref{lem:bilinear-l2} ($\|\nu_{t_1'}\|_{\muorb} \le \frac{m}{r}\sqrt{1+\varepsilon^2}$),
   \[
     I_\pi \le \frac{m}{r}(1+\varepsilon^2)\Bigl((1+\varepsilon^2)\frac{m}{r} + f_\varepsilon\sqrt{1+\varepsilon^2}\sqrt{\tfrac{m}{r}}\,\gamma^{n_1}\Bigr).
   \]
@@ -1062,15 +1101,15 @@ For $r \in \{2003, 10007\}$ and $m = 2$ ($\Lambda = \{\pm 1\}$) with the minimal
   \label{tab:ramp}
 \end{table}
 
-At $r = 10007$ and $p = 1$, the least-squares fit to $\pi/\muorb$ is $-0.003 + 2.006u$ against the predicted $2u$, with empirical $\kappa = 1.3374$ (predicted $1.3333$) and empirical TV bias $0.2556$ (predicted $0.2500$)---within $1\%$ of the continuum law. Whenever $p = 1$, $\pi([0]) = 0$ identically, confirming \Cref{thm:zero-indegree}; as soon as $p < 1$, $\pi([0]) > 0$ and the linear slope tilts to match $2(2p - 1)$.
+At $r = 10007$ and $p = 1$, the $k = 128$ configuration plotted in \Cref{fig:ramp} gives least-squares fit $+0.028 + 1.944u$ against the predicted $2u$, with empirical $\kappa = 1.3159$ (predicted $1.3333$, $-1.3\%$) and empirical TV bias $0.2440$ (predicted $0.2500$, $-2.4\%$); the $k = 32$ row at the same prime gives $-0.003 + 2.006u$, $\kappa = 1.3374$ ($+0.3\%$), and TV bias $0.2556$ ($+2.2\%$). Because \Cref{thm:ramp} is a $k, r \to \infty$ continuum limit, finite-$(r,k)$ deviations are visible on the smaller rows of \Cref{tab:ramp}---most notably at $r = 2003$, $k = 16$, $p = 1$ ($\kappa = 1.1845$, $-11.2\%$; TV $0.1860$, $-25.6\%$) and at $r = 2003$, $k = 64$, $p = 0.7031$ (TV $0.1358$ vs.\ $0.1016$)---and tighten systematically as $r$ and $k$ increase. Whenever $p = 1$, $\pi([0]) = 0$ identically, confirming \Cref{thm:zero-indegree}(b); as soon as $p < 1$, $\pi([0]) > 0$ and the linear slope tilts to match $2(2p - 1)$.
 
 \paragraph{Experiment B: exact contraction factor $\|Q_0 P Q_0\|_{L^2(\muorb)}$ versus $\lCay(R)$.}
-Using the similarity conjugation $\mathcal{B}(T)$ from \Cref{thm:hs}, we compute the exact operator norm $\|Q_0 P Q_0\|_{L^2(\muorb)} = \|\mathcal{B}(T)\|_2$ (largest singular value) and compare it against $\lCay(R)$ and the proved bound $\sqrt{m}\,\lCay(R)$ across $36$ configurations: $r \in \{1009, 2017\}$, $m \in \{2, 3, 6\}$, $k \in \{12, 48\}$, and three addend-pool constructions ($\Lambda$-invariant, canonicalized $R_j \in \mathrm{range}(\rep)$, and full-range). \Cref{fig:gap} and \Cref{tab:gap} summarize the ratios.
+Using the similarity conjugation $\mathcal{B}(T)$ from \Cref{thm:hs}, we compute the exact operator norm $\|Q_0 P Q_0\|_{L^2(\muorb)} = \|\mathcal{B}(T)\|_2$ (largest singular value) and compare it against $\lCay(R)$ and the proved bound $\sqrt{m}\,\lCay(R)$ across $54$ configurations: $r \in \{1009, 2017\}$, $m \in \{2, 3, 6\}$, $k \in \{12, 48, 144\}$, and three addend-pool constructions ($\Lambda$-invariant, canonicalized $R_j \in \mathrm{range}(\rep)$, and full-range). \Cref{fig:gap} and \Cref{tab:gap} summarize the ratios.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/fig2_gap.pdf}
-  \caption{Exact quotient contraction norm $\|Q_0 P Q_0\|_{L^2(\muorb)}$ versus $\lCay(R)$ across $36$ configurations ($r \in \{1009, 2017\}$, $m \in \{2, 3, 6\}$, $k \in \{12, 48\}$). For $\Lambda$-invariant pools the ratio is $1.000$ identically; across all $24$ non-reversible configurations the maximum amplification is $1.160$, well below $\sqrt{6} \approx 2.449$.}
+  \caption{Exact quotient contraction norm $\|Q_0 P Q_0\|_{L^2(\muorb)}$ versus $\lCay(R)$ across $54$ configurations ($r \in \{1009, 2017\}$, $m \in \{2, 3, 6\}$, $k \in \{12, 48, 144\}$; $31$ of $54$ satisfy $\gamma = \sqrt{m}\,\lCay(R) < 1$). For $\Lambda$-invariant pools the ratio is $1.000$ identically; across all $36$ non-reversible configurations the maximum amplification is $1.160$, well below $\sqrt{6} \approx 2.449$.}
   \label{fig:gap}
 \end{figure}
 
@@ -1079,33 +1118,33 @@ Using the similarity conjugation $\mathcal{B}(T)$ from \Cref{thm:hs}, we compute
   \footnotesize
   \setlength{\tabcolsep}{6pt}
   \input{figures/gap_table}
-  \caption{Range of $\|Q_0 P Q_0\|_{L^2(\muorb)}/\lCay(R)$ and $\|Q_0 P Q_0\|_{L^2(\muorb)}/(\sqrt{m}\,\lCay(R))$ across the $36$ configurations of Experiment~B.}
+  \caption{Range of $\|Q_0 P Q_0\|_{L^2(\muorb)}/\lCay(R)$ and $\|Q_0 P Q_0\|_{L^2(\muorb)}/(\sqrt{m}\,\lCay(R))$ across the $54$ configurations of Experiment~B.}
   \label{tab:gap}
 \end{table}
 
-For $\Lambda$-invariant addends the ratio $\|Q_0 P Q_0\|/\lCay(R)$ is $1.000$ to five decimal places in every configuration, matching \Cref{prop:lumpable} and confirming that $\sqrt{m}$ is unattained in the reversible regime. Across all $24$ section-dependent configurations, $\|Q_0 P Q_0\|/\lCay(R)$ never exceeded $1.160$ (and stayed at most $1.038$ at $m = 6$, against the proved bound $\sqrt{6} \approx 2.449$). Because $k_{\min}$ in \Cref{thm:addend} scales as $m/\gamma_0^2$, the entire factor $m$ in $k = \Theta(m\ln r)$ comes from the $\sqrt{m}$ in $\gamma$.
+This experiment probes the dimensionless amplification ratio $\|Q_0 P Q_0\|_{L^2(\muorb)}/\lCay(R)$, which is well-defined independently of whether $\gamma = \sqrt{m}\,\lCay(R) < 1$; across the $54$-configuration grid, $31$ satisfy $\gamma < 1$ ($13/18$ at $m = 2$, $12/18$ at $m = 3$, and $6/18$ at $m = 6$, reaching $\gamma = 0.502$ for full-range pools at $m = 6$, $k = 144$). By contrast, canonicalized minimal-representative pools at $m = 6$ stay at $\lCay(R) \ge 0.835$ ($\gamma > 2$) even at $k = 144$ because minimal representatives cluster in a proper sub-interval of $\Zr$, which is also why \Cref{thm:addend} samples full-range addends. For $\Lambda$-invariant addends the ratio $\|Q_0 P Q_0\|/\lCay(R)$ is $1.000$ to five decimal places in every configuration---including $m = 3$, where $-1 \notin \Lambda$ so $P$ is non-reversible with complex eigenvalues, yet normality in $L^2(\muorb)$ still forces exact equality by \Cref{rem:lumpable-allm}. Across all $36$ section-dependent configurations, $\|Q_0 P Q_0\|/\lCay(R)$ never exceeded $1.160$ (and stayed at most $1.038$ at $m = 6$, against the proved bound $\sqrt{6} \approx 2.449$). Because $k_{\min}$ in \Cref{thm:addend} scales as $m/\gamma_0^2$, the entire factor $m$ in $k = \Theta(m\ln r)$ comes from the $\sqrt{m}$ in $\gamma$.
 
 \begin{conjecture}[Dimension-free quotient contraction]
   \label{conj:sqrtm}
   There exists an absolute constant $C$ (independent of $r$, $m$, $k$, $\rep$, and $R$) such that $\|Q_0 P Q_0\|_{L^2(\muorb)} \le C\,\lCay(R)$ for every prime $r$, subgroup $\Lambda$ of order $m \ge 2$, section $\rep$, and addend tuple $R$.
 \end{conjecture}
 
-Resolving \Cref{conj:sqrtm} with $C$ close to $1$ would reduce the addend count in \Cref{thm:addend} from $k = \Theta(m\ln r)$ to $k = \Theta(\ln r)$, shrinking $k$ at $r \approx 2^{256}$, $m = 6$ by roughly a factor of $4$ (from $2^{19}$ to $2^{17}$).
+Resolving \Cref{conj:sqrtm} with $C = 1$ would reduce the addend count in \Cref{thm:addend} from $k = \Theta(m\ln r)$ to $k = \Theta(\ln r)$, shrinking $k$ at $r \approx 2^{256}$, $m = 6$ by a factor of $8$ (from $2^{19}$ to $2^{16}$, since $k_{\min} = 51{,}204$); even the empirically observed worst amplification $C \approx 1.16$ would shrink $k$ by a factor of $4$ (to $2^{17}$, $k_{\min} = 68{,}900$).
 
 % =========================================================================
 \section{Concrete Parameters, Resource Accounting, and Limitations}
 \label{sec:concrete}
 % =========================================================================
 
-\Cref{tab:params,tab:resources} evaluate the closed-form bounds of \Cref{thm:basic-rho,thm:dp-rho} via \code{paper/\allowbreak scripts/\allowbreak parameter\_table.py}, setting $L = \lceil\ln r\rceil$, $\gamma_0 = 1/6$, $\delta_{\mathrm{h}} = 0.06$, and $k = 2^{\lceil\log_2 k_{\min}\rceil}$ (where $k_{\min}$ is the threshold of \Cref{thm:addend}). For each row, the trail count $M$ is calibrated by a single dimensionless parameter $\mu_0$ so that the idealized birthday expectation satisfies $\binom{M}{2} L^2 / N \approx \mu_0^2 / 2$, taking $\mu_0 = 4$ in basic mode and $\mu_0 = 5$ in DP mode ($\theta = 1/L$).
+\Cref{tab:params,tab:resources} evaluate the closed-form bounds of \Cref{thm:basic-rho,thm:dp-rho} via \code{paper/\allowbreak scripts/\allowbreak parameter\_table.py}, setting $L = \lceil\ln r\rceil$, $\gamma_0 = 1/6$, $\delta_{\mathrm{h}} = 0.06$, and $k = 2^{\lceil\log_2 k_{\min}\rceil}$ (where $k_{\min}$ is the threshold of \Cref{thm:addend}). For each row, the trail count $M$ is calibrated by a single dimensionless parameter $\mu_0$ so that the idealized birthday expectation satisfies $\binom{M}{2} L^2 / N \approx \mu_0^2 / 2$, taking $\mu_0 = 4$ in basic mode and $\mu_0 = 5$ in DP mode ($\theta = 1/L$). Because \Cref{thm:addend} certifies $\gamma < \gamma_0$ rather than $\gamma = \gamma_0$, and $\eta_{\mathrm{h}}$ increases slightly as $\gamma \downarrow 0$ (writing $w := \sqrt{u_L}$, $\eta_{\mathrm{h}} = \delta_{\mathrm{h}}(1 + w + w^2)/(1+w)^2 \uparrow \delta_{\mathrm{h}}$ as $w \to 0^+$, e.g.\ from $0.0550$ to $0.0600$ at $2^{256}$), \code{parameter\_table.py} directly verifies on a $4{,}000$-point grid over $(0, \gamma_0]$ that the simultaneous drop in $\dsame{\cdot} + \drev{\cdot}$ dominates and every tabulated recovery lower bound attains its minimum on $(0, \gamma_0]$ at the boundary $\gamma = \gamma_0$.
 
 \begin{table}[t]
   \centering
   \scriptsize
-  \setlength{\tabcolsep}{1.8pt}
+  \setlength{\tabcolsep}{1.5pt}
   \begin{tabular}{@{}rrlrrrrrrrrrrr@{}}
     \toprule
-    Scale $r$ & $m$ & Mode & $k$ & $L$ & $t$ & $M$ & Hash seed & $\rho_{\mathrm{low}}$ & $\mathcal{E}_{\mathrm{triple}}$ & $\mathcal{E}_{\mathrm{coal}}$ & $E_{\mathrm{cov}}$ & $\mathrm{PZ}_{\mathrm{lb}}$ & Rec.\ LB \\
+    Scale $r$ & $m$ & Mode & $k$ & $L$ & $t$ & $M$ & Seed ($+$ key) & $\rho_{\mathrm{low}}$ & $\mathcal{E}_{\mathrm{triple}}$ & $\mathcal{E}_{\mathrm{coal}}$ & $E_{\mathrm{cov}}$ & $\mathrm{PZ}_{\mathrm{lb}}$ & Rec.\ LB \\
     \midrule
     $10^9\,^\dagger$    & $2$ & Basic & $16{,}384$  & $21$  & $80$    & $4.26\times 10^3$  & $0.28$\,KB  & $0.8530$ & $1.36\times 10^1$    & $8.16\times 10^{-1}$  & $1.44\times 10^1$    & $0.6866$ & $\mathbf{0.6866}$ \\
     $10^{12}\,^\dagger$ & $2$ & Basic & $16{,}384$  & $28$  & $108$   & $1.01\times 10^5$  & $0.51$\,KB  & $0.8492$ & $9.09\times 10^{-1}$ & $2.89\times 10^{-3}$  & $9.11\times 10^{-1}$ & $0.8569$ & $\mathbf{0.8569}$ \\
@@ -1118,7 +1157,7 @@ Resolving \Cref{conj:sqrtm} with $C$ close to $1$ would reduce the addend count 
     $2^{256}$           & $6$ & DP    & $524{,}288$ & $178$ & $1{,}420$ & $3.90\times 10^{36}$ & $44.09$\,KB & $0.6980$ & $2.32\times 10^{-28}$ & $1.90\times 10^{-60}$ & $2.32\times 10^{-28}$ & $0.8972$ & $\mathbf{0.4499}$ \\
     \bottomrule
   \end{tabular}
-  \caption{Probability lower bounds from \Cref{thm:basic-rho,thm:dp-rho} at $L = \lceil\ln r\rceil$, $\gamma_0 = 1/6$, $\delta_{\mathrm{h}} = 0.06$, calibrated at $\mu_0 = 4$ (Basic) and $\mu_0 = 5$ (DP, $\theta = 1/L$). Both variance terms $\mathcal{E}_{\mathrm{triple}}$ and $\mathcal{E}_{\mathrm{coal}}$ and their sum $E_{\mathrm{cov}} = \mathcal{E}_{\mathrm{triple}} + \mathcal{E}_{\mathrm{coal}}$ are shown ($\mathcal{E}_{\mathrm{triple}}$ dominates by many orders of magnitude). Rows marked $^\dagger$ are finite-$r$ non-vacuity witnesses: at $r \le 10^{12}$ addend setup dominates search (\Cref{tab:resources}).}
+  \caption{Probability lower bounds from \Cref{thm:basic-rho,thm:dp-rho} at $L = \lceil\ln r\rceil$, $\gamma_0 = 1/6$, $\delta_{\mathrm{h}} = 0.06$, calibrated at $\mu_0 = 4$ (Basic) and $\mu_0 = 5$ (DP, $\theta = 1/L$). The ``Seed ($+$ key)'' column reports $ts$ bits of polynomial hash seed on Basic rows and $(t+2)s$ bits (including the $2$-element affine DP key) on DP rows. Both variance terms $\mathcal{E}_{\mathrm{triple}}$ and $\mathcal{E}_{\mathrm{coal}}$ and their sum $E_{\mathrm{cov}} = \mathcal{E}_{\mathrm{triple}} + \mathcal{E}_{\mathrm{coal}}$ are shown ($\mathcal{E}_{\mathrm{triple}}$ dominates by many orders of magnitude). Rows marked $^\dagger$ are finite-$r$ non-vacuity witnesses: addend setup exceeds search cost on the smallest row ($r = 10^9$, ratio $2.62$), and remains a substantial fraction of search at $r = 10^{12}$, $m = 6$ (ratio $0.76$; \Cref{tab:resources}).}
   \label{tab:params}
 \end{table}
 
@@ -1141,19 +1180,19 @@ Resolving \Cref{conj:sqrtm} with $C$ close to $1$ would reduce the addend count 
     $2^{256}$           & $6$ & DP    & $254$ & $32.0$\,MiB & $7.80\times 10^{36}$ & $20.8$ & $1.45\times 10^{-30}$ & $130.6$ \\
     \bottomrule
   \end{tabular}
-  \caption{Full resource accounting for \Cref{tab:params}. Search ops count both walk additions ($ML$ basic, $2ML$ DP) and $M$ Straus--Shamir trail initializations ($\approx 1.5\lceil\log_2 r\rceil$ group ops each); setup counts $k$ double-scalar multiplications ($\approx 1.5k\lceil\log_2 r\rceil$ ops). Setup drops below search for $r \gtrsim 2^{40}$ and below $1\%$ of search for $r \ge 2^{55}$ ($m = 6$). Random starts report $\log_2(2M\lceil\log_2 r\rceil)$ bits, separate from the $22$--$44$\,KB hash seed.}
+  \caption{Full resource accounting for \Cref{tab:params}. Search ops count both walk additions ($ML$ basic, $2ML$ DP) and $M$ signed Straus--Shamir (Joint Sparse Form \cite{Solinas2001}) trail initializations ($\approx 1.5\lceil\log_2 r\rceil$ group ops each when point negation is free; unsigned binary Straus--Shamir is $\approx 1.75\lceil\log_2 r\rceil$); setup counts $k$ double-scalar multiplications under the same model ($\approx 1.5k\lceil\log_2 r\rceil$ ops; single-scalar setup with $e_j = 0$ also costs $\approx 1.5k\lceil\log_2 r\rceil$ unsigned). Setup drops below search for $r \gtrsim 2^{40}$ and stays below $1\%$ of search for all $r \ge 2^{56}$ ($m = 6$; $1.12\%$ at $2^{55}$, $0.80\%$ at $2^{56}$). Random starts report $\log_2(2M\lceil\log_2 r\rceil)$ bits, separate from the $21.95$\,KB hash seed ($44.09$\,KB with the $2$-element affine DP key in DP mode).}
   \label{tab:resources}
 \end{table}
 
-At the headline $256$-bit parameter ($r \approx 2^{256}$, $m = 6$), \Cref{thm:basic-rho} certifies discrete-logarithm recovery probability at least $0.8705$ at $12.6\sqrt{r/m}$ total group operations ($M \approx 3.12 \times 10^{36}$ trails of length $L = 178$, with $\varepsilon = 0.1826$, $B = 109.83$, $\eta = 0.0047$, $\eta_{\mathrm{h}} = 0.0550$), and \Cref{thm:dp-rho} certifies DP detection and recovery probability at least $0.4499$ at $20.8\sqrt{r/m}$ total group operations.
+At the headline $256$-bit parameter ($r \approx 2^{256}$, $m = 6$), conditioned on $\gamma < \gamma_0$, \Cref{thm:basic-rho} certifies discrete-logarithm recovery probability at least $0.8705$ at $12.6\sqrt{r/m}$ total group operations ($M \approx 3.12 \times 10^{36}$ trails of length $L = 178$, with $\varepsilon = 0.1826$, $B = 109.83$, $\eta = 0.0047$, $\eta_{\mathrm{h}} = 0.0550$), and \Cref{thm:dp-rho} certifies DP detection and recovery probability at least $0.4499$ at $20.8\sqrt{r/m}$ total group operations. Combining unconditionally with \Cref{thm:addend} (failure probability $\le 1/r$) and the addend-sampling TV bridge of \Cref{prop:addend-law} ($\le 2^{-217}$) reduces the unconditional probability by at most $1/r + 2^{-217} < 2^{-216}$, leaving $0.8705$ (and $0.4499$ in DP mode) unchanged to every printed digit.
 
 \paragraph{Limitations and open problems.}
 Seven limitations, stated plainly:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \emph{Memory versus BSGS.} Because short trails have length $L = \Theta(\ln r)$, launching $M = \Theta(\sqrt{r/m}/\ln r)$ trails yields expected DP storage $\Theta(\sqrt{r/m}/\ln r) = \widetilde{O}(\sqrt{r/m})$ ($7.8 \times 10^{36}$ entries at $2^{256}$), saving only one logarithmic factor over deterministic automorphism-aware Baby-Step Giant-Step \cite{Shanks71,BernsteinLange2013,GalbraithWangZhang2017}, which achieves $O(\sqrt{r/m})$ group operations with no hash at all. Moreover, at $\theta = 1/L$ on length-$2L$ trails each trail emits $\approx 2$ distinguished points, so the DP predicate provides communication-free collision detection under a $2$-wise independent key rather than memory compression.
-  \item \emph{Addend-table constant.} The Hoeffding constant in \Cref{thm:addend} is large ($k/(m\ln r) \in [296, 492]$ at $\gamma_0 = 1/6$, giving $k = 2^{19}$ and a $32$\,MiB addend table at $r \approx 2^{256}$, $m = 6$, versus $k \approx 20$ in practice \cite{Teske2001}). Setup cost exceeds search cost on the small-$r$ witness rows ($r \le 10^{12}$), crossing below search near $r \approx 2^{40}$ and below $1\%$ of search at $r \ge 2^{55}$.
+  \item \emph{Memory versus BSGS.} Because short trails have length $L = \Theta(\ln r)$, launching $M = \Theta(\sqrt{r/m}/\ln r)$ trails yields expected DP storage $\Theta(\sqrt{r/m}/\ln r) = \widetilde{O}(\sqrt{r/m})$ ($7.8 \times 10^{36}$ entries at $2^{256}$), saving only one logarithmic factor over deterministic equivalence-class Baby-Step Giant-Step \cite{Shanks71,GalbraithRuprai2010,BernsteinLange2013} (and the $m = 2$ negation-map refinement \cite{GalbraithWangZhang2017}), which achieves $O(\sqrt{r/m})$ group operations with no hash at all. Moreover, at $\theta = 1/L$ on length-$2L$ trails each trail emits $\approx 2$ distinguished points, so the DP predicate provides communication-free collision detection under a $2$-wise independent key rather than memory compression.
+  \item \emph{Addend-table constant.} The Hoeffding constant in \Cref{thm:addend} is large ($k/(m\ln r) \in [296, 492]$ at $\gamma_0 = 1/6$, giving $k = 2^{19}$ and a $32$\,MiB addend table at $r \approx 2^{256}$, $m = 6$, versus $k \approx 20$ in practice \cite{Teske2001}). Setup cost exceeds search cost only on the smallest witness row ($r = 10^9$, ratio $2.62$; at $r = 10^{12}$ the ratio is $0.11$ for $m = 2$ and $0.76$ for $m = 6$), crossing below search near $r \approx 2^{40}$ and staying below $1\%$ of search at $r \ge 2^{56}$.
   \item \emph{Per-step field arithmetic.} Evaluating the degree-$(t-1)$ polynomial hash over $\F_{2^s}$ by Horner's rule adds $t - 1$ finite-field multiplications per step ($707$ basic, $1{,}419$ DP at $256$-bit scale) alongside each elliptic-curve addition---roughly two orders of magnitude of wall-clock overhead per group operation.
-  \item \emph{Total randomness versus hash seed.} Only the partition hash uses an $O(\log^2 r)$-bit seed ($22$--$44$\,KB). The full algorithm additionally uses a $32$\,MiB addend table and $\approx 2^{130}$ random bits for the $M$ starting pairs $(a_0, b_0)$, as discussed in \Cref{sec:intro}.
+  \item \emph{Total randomness versus hash seed.} Only the partition hash (together with the $2$-element affine DP key on DP rows) uses an $O(\log^2 r)$-bit seed ($21.95$\,KB basic, $44.09$\,KB DP at $256$-bit scale). The full algorithm additionally uses a $32$\,MiB addend table and $\approx 2^{130}$ random bits for the $M$ starting pairs $(a_0, b_0)$, as discussed in \Cref{sec:intro}.
   \item \emph{Eliminating $\sqrt{m}$ (\Cref{conj:sqrtm}).} Proving $\|Q_0 P Q_0\|_{L^2(\muorb)} \le C\lCay(R)$ with an absolute constant $C$ would tighten $k = \Theta(m\ln r)$ to $k = \Theta(\ln r)$.
   \item \emph{Constant $k = O(1)$ and zero-seed public hashes.} Establishing an $r$-independent spectral gap for constant $k = O(1)$ lies provably beyond $\lCay(R)$ (Dirichlet's pigeonhole principle forces $\lCay(R) \ge 1 - O(r^{-2/k})$) and beyond Chung--Diaconis--Graham convolution \cite{ChungDiaconisGraham1987} because state-dependent $\Lambda$-twists break linear unrolling; it likely requires sum-product methods \cite{BourgainGamburd08}. Likewise, proving $O(\sqrt{r/m})$ collision for a single fixed zero-seed public hash (such as $h(u) = \rep(u) \bmod k$) remains open even on plain $\Zr$.
   \item \emph{Group model and lookahead.} Our theorems model the prime-order subgroup as $(\Zr, +)$ rather than Weierstrass curve coordinates; quantitative finite-$r$ convergence rates from discrete minimal-representative chains to $K_p$ and single-walk survival under $L_0 \ge 2$ lookahead remain open.
@@ -1164,7 +1203,7 @@ Seven limitations, stated plainly:
 \label{sec:verification}
 % =========================================================================
 
-All mathematical results in \Cref{sec:spectral,sec:ramp,sec:obstructions,sec:indep,sec:concentration,sec:collision} (apart from the two-line TV bridge \Cref{prop:addend-law}, the asymptotic birthday interpretation in \Cref{cor:p1}, and the numerical experiments of \Cref{sec:numerics,sec:concrete}) are mechanized in Lean~4 (\code{v4.35.0} + Mathlib) across $21$ proof and export modules totaling $13{,}706$ lines of code. A separate $286$-line statement-only specification file \code{Challenge.lean} imports only Mathlib and lists the nine bundled theorem signatures with \code{sorry} placeholders (with \code{warn.sorry = false} scoped solely to the \code{Challenge} library in \code{lakefile.toml}) so that the formal statements can be read and compared independently of their proofs. The twenty proof modules in \code{QuotientRhoMixing/} and the export module \code{Solution.lean} contain zero \code{sorry}, zero \code{admit}, zero custom axioms, and zero \code{native\_decide}; all nine proved statements are byte-identical to those in \code{Challenge.lean}. \Cref{tab:lean-map} maps the theorems and propositions of this paper many-to-one onto the nine Lean declarations.
+All mathematical results in \Cref{sec:spectral,sec:ramp,sec:obstructions,sec:indep,sec:concentration,sec:collision} (apart from the generic-group lower bound \Cref{prop:ggm-lower}, the all-$m$ normality observation \Cref{rem:lumpable-allm}, the two-line TV bridge \Cref{prop:addend-law}, the asymptotic birthday interpretation in \Cref{cor:p1}, and the numerical experiments of \Cref{sec:numerics,sec:concrete}) are mechanized in Lean~4 (\code{v4.35.0} + Mathlib) across $21$ proof and export modules totaling $13{,}706$ lines of code. A separate $286$-line statement-only specification file \code{Challenge.lean} imports only Mathlib and lists the nine bundled theorem signatures with \code{sorry} placeholders (with \code{warn.sorry = false} scoped solely to the \code{Challenge} library in \code{lakefile.toml}) so that the formal statements can be read and compared independently of their proofs. The twenty proof modules in \code{QuotientRhoMixing/} and the export module \code{Solution.lean} contain zero \code{sorry}, zero \code{admit}, zero custom axioms, and zero \code{native\_decide}; all nine proved statements are byte-identical to those in \code{Challenge.lean}, as are all $45$ shared helper definitions in \code{QuotientRhoMixing/Defs.lean}. \Cref{tab:lean-map} maps the theorems and propositions of this paper many-to-one onto the nine Lean declarations.
 
 \begin{table}[t]
   \centering
@@ -1195,7 +1234,7 @@ Running \code{lake build -{}-wfail} compiles all modules with zero errors and ze
 \ifanonymous
   Code and reproducible numerical scripts will be linked upon de-anonymization.
 \else
-  The Lean~4 formalization and the Python scripts reproducing \Cref{sec:numerics,sec:concrete} are archived at \url{https://github.com/sorukumar/quotient-rho-mixing-lean}.
+  The Lean~4 formalization and the Python scripts reproducing \Cref{sec:numerics,sec:concrete} are available at \url{https://github.com/sorukumar/quotient-rho-mixing-lean} and archived under Zenodo DOI \href{https://doi.org/10.5281/zenodo.25695785}{\nolinkurl{10.5281/zenodo.25695785}}.
 \fi
 
 \section*{Use of AI tools}

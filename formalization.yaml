@@ -11,7 +11,7 @@ project:
     quotients `(Z/rZ)/Lambda` (`|Lambda| = m >= 2`), directly supporting
     rigorous classical security-margin analysis for prime-order elliptic curves
     endowed with negation and CM endomorphisms (such as secp256k1, BLS12-381,
-    BN254, Curve25519, Pallas, and Vesta). Every theorem is proved
+    BN254, Pallas, and Vesta). Every theorem is proved
     unconditionally from Mathlib with zero `sorry`, zero `native_decide`, and
     standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
     Milestone M1 (Theorems 1–3, Quotient-Native Non-Reversible Spectral Theory):
@@ -73,7 +73,7 @@ project:
     `2 M L |A|/|F|` (`<= 2M(1 + L/|F|)` at optimal threshold), and exact
     `1 - 1/r` discrete-log recovery.
     Transparent scope boundaries: (i) the explicit finite-`r` constant in
-    `k = Theta(m ln r)` is large (`k / (m ln r) ~ 296-527` at `gamma_0 = 1/6`),
+    `k = Theta(m ln r)` is large (`k / (m ln r) ~ 296-492` at `gamma_0 = 1/6`),
     so the bound targets asymptotic/cryptographic scales rather than small-`r`
     tuning; (ii) while total group operations (walk additions and Shamir-trick
     trail starts) are optimal `O(sqrt(r/m))` with zero extra log factor,
@@ -322,7 +322,7 @@ status:
     `1 - 1/r` discrete-logarithm recovery (M4, Theorems 8–9).
     Not formalized (explicit open problems and modeling boundaries):
     (1) the concrete constant in `k = Theta(m ln r)` is large
-    (`k / (m ln r) ~ 296-527` at `gamma_0 = 1/6`), so the finite-`r` explicit
+    (`k / (m ln r) ~ 296-492` at `gamma_0 = 1/6`), so the finite-`r` explicit
     bound is tailored to asymptotic/cryptographic scales rather than small-`r`
     tuning;
     (2) total elliptic-curve group operations are optimal `O(sqrt(r/m))`
@@ -465,9 +465,9 @@ fidelity:
     `k = Theta(m ln r)` and optimal `O(sqrt(r/m))` total group operations
     (walk steps plus Shamir-trick trail starts, zero extra log factor), the
     explicit finite-`r` constant in `k = Theta(m ln r)` is large
-    (`k / (m ln r) ~ 296-527` at `gamma_0 = 1/6`), making the explicit lower
+    (`k / (m ln r) ~ 296-492` at `gamma_0 = 1/6`), making the explicit lower
     bound non-vacuous at large/cryptographic scales (`r >= 10^9`, reaching
-    `> 0.87` basic and `> 0.45` DP at `r ~ 2^256, m = 6`) rather than tuned for
+    `>= 0.8705` basic and `>= 0.4499` DP at `r ~ 2^256, m = 6`) rather than tuned for
     small `r`; furthermore, Horner evaluation of the degree-`O(log r)`
     polynomial hash over `GF(2^s)` incurs an `O(log r)` per-step finite-field
     arithmetic overhead alongside the `O(sqrt(r/m))` group-operation count.
