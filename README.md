@@ -1,6 +1,6 @@
 # Quotient-Native Non-Reversible Pollard-ρ Mixing and Standard-Model Optimal Collision Bounds
 
-- **Archival records:** Zenodo DOI [`10.5281/zenodo.25695785`](https://doi.org/10.5281/zenodo.25695785) · Hexagon [`hexagon:2612.09562`](https://hexagonmath.org/2612.09562v1)
+- **Archival records:** Zenodo DOI [`10.5281/zenodo.25845207`](https://doi.org/10.5281/zenodo.25845207) (concept [`10.5281/zenodo.25695784`](https://doi.org/10.5281/zenodo.25695784)) · Hexagon [`hexagon:2612.09562v2`](https://hexagonmath.org/2612.09562v2)
 
 A complete, sorry-free Lean 4 (`v4.35.0` + Mathlib) formalization proving nine original theorems across four milestones (`M1`–`M4`) that establish **quotient-native non-reversible Markov mixing, stationary bias and fruitless-cycle obstructions, and standard-model (zero Random Oracle Model) optimal $O(\sqrt{r/m})$ group-operation collision and discrete-logarithm recovery bounds** (moving beyond the ROM analyses of van Oorschot–Wiener 1999 and Kim–Montenegro–Peres–Tetali 2010) for automorphism-quotient Pollard-$\rho$ on $(\mathbb{Z}/r\mathbb{Z})/\Lambda$.
 
