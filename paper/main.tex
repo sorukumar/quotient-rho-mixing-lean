@@ -84,7 +84,7 @@
     \small \texttt{sorukumar@bitcoindatalabs.org}
   }
 \fi
-\date{23 December 2026}
+\date{31 December 2026}
 
 \begin{document}
 \maketitle
@@ -126,7 +126,7 @@ The four obstacles share one cause: a single long walk. A walk of length $\Theta
 \paragraph{What this paper does and does not claim.}
 We make no claim to improve practical ECDLP attacks. Our aim is to place the $\sqrt{r/m}$ collision bound for quotient Pollard-$\rho$ walks---used heuristically since Wiener--Zuccherato \cite{WienerZuccherato1999} and Gallant--Lambert--Vanstone \cite{GallantLambertVanstone2000}---on an unconditional standard-model footing. Three consequences of that aim should be visible on page one rather than on page twenty.
 
-\emph{Memory.} Short trails force $M = \Theta(\sqrt{r/m}/\ln r)$ of them, hence $\tilde{O}(\sqrt{r/m})$ stored state, not the $O(1)$ space of a single heuristic $\rho$ walk. At that memory budget, deterministic Baby-Step Giant-Step \cite{Shanks71} already achieves $O(\sqrt{r})$ group operations, and folding it over $\Lambda$-orbits gives $O(\sqrt{r/m})$; for $m = 2$ this is realized concretely by the negation-map BSGS of Galbraith, Wang, and Zhang \cite{GalbraithWangZhang2017} ($0.38\sqrt{r}$ average, $0.57\sqrt{r}$ worst case). We beat BSGS by one logarithmic factor in memory and by nothing in time. The contribution is the unconditional analysis, not the running time.
+\emph{Memory.} Short trails force $M = \Theta(\sqrt{r/m}/\ln r)$ of them, hence $\tilde{O}(\sqrt{r/m})$ stored state, not the $O(1)$ space of a single heuristic $\rho$ walk. At that memory budget, deterministic Baby-Step Giant-Step \cite{Shanks71} already achieves $O(\sqrt{r})$ group operations, and folding it over $\Lambda$-orbits gives $O(\sqrt{r/m})$; for $m = 2$ this is realized concretely by the negation-map BSGS of Galbraith, Wang, and Zhang \cite{GalbraithWangZhang2017} ($1.0\sqrt{r}$ average, $1.5\sqrt{r}$ worst case), whose interleaved block-computation variant reaches $0.38\sqrt{r}$ average and $0.57\sqrt{r}$ worst case. We beat BSGS by one logarithmic factor in memory and by nothing in time. The contribution is the unconditional analysis, not the running time.
 
 \emph{Distinguished points.} With density $\theta = 1/L$ and trails of length $2L$, each trail stores about two distinguished points (\Cref{thm:dp-rho}(3)), so the DP predicate buys no memory compression here. It is present for the two reasons that matter in the standard model: it is how parallel implementations detect collisions without inter-trail communication \cite{vanOorschotWiener1999}, and it can be made exactly $2$-wise independent with a $2s$-bit affine key, so no part of the algorithm leaves the standard model.
 
@@ -594,7 +594,7 @@ and $K_p$ is the continuum limit of the minimal-representative quotient kernel a
 
 \begin{corollary}[Canonicalized addends: a $13.4\%$ shorter birthday bound]
   \label{cor:p1}
-  At $p = 1$---every addend canonicalized, the standard implementation choice and the hypothesis of \Cref{thm:zero-indegree}---the stationary density is $\rho_1(v) = 2v$, the total-variation bias is exactly $1/4$, and $\kappa = 4/3$. Consequently two independent stationary samples collide with $4/3$ times the probability that the uniform heuristic predicts, and the expected number of samples to a collision falls by the factor $1/\sqrt{4/3} = \sqrt{3}/2 \approx 0.866$, a reduction of $13.4\%$.
+  At $p = 1$---every addend canonicalized, the standard implementation choice and the hypothesis of \Cref{thm:zero-indegree}(b)---the stationary density is $\rho_1(v) = 2v$, the total-variation bias is exactly $1/4$, and $\kappa = 4/3$. Consequently two independent stationary samples collide with $4/3$ times the probability that the uniform heuristic predicts, and the expected number of samples to a collision falls by the factor $1/\sqrt{4/3} = \sqrt{3}/2 \approx 0.866$, a reduction of $13.4\%$.
 \end{corollary}
 
 \begin{proof}
@@ -1234,7 +1234,7 @@ Running \code{lake build -{}-wfail} compiles all modules with zero errors and ze
 \ifanonymous
   Code and reproducible numerical scripts will be linked upon de-anonymization.
 \else
-  The Lean~4 formalization and the Python scripts reproducing \Cref{sec:numerics,sec:concrete} are available at \url{https://github.com/sorukumar/quotient-rho-mixing-lean} and archived under Zenodo DOI \href{https://doi.org/10.5281/zenodo.25695785}{\nolinkurl{10.5281/zenodo.25695785}}.
+  The Lean~4 formalization and the Python scripts reproducing \Cref{sec:numerics,sec:concrete} are available at \url{https://github.com/sorukumar/quotient-rho-mixing-lean} and archived under Zenodo concept DOI \href{https://doi.org/10.5281/zenodo.25695784}{\nolinkurl{10.5281/zenodo.25695784}}.
 \fi
 
 \section*{Use of AI tools}
