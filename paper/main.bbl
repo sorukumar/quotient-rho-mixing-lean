@@ -96,13 +96,6 @@ Robert~P. Gallant, Robert~J. Lambert, and Scott~A. Vanstone.
   binary curves.
 \newblock {\em Mathematics of Computation}, 69(232):1699--1705, 2000.
 
-\bibitem[GR10]{GalbraithRuprai2010}
-Steven~D. Galbraith and Raminder~S. Ruprai.
-\newblock Using equivalence classes to accelerate solving the discrete
-  logarithm problem in a short interval.
-\newblock In {\em Public Key Cryptography -- PKC 2010}, volume 6056 of {\em
-  Lecture Notes in Computer Science}, pages 368--383. Springer, 2010.
-
 \bibitem[GWZ17]{GalbraithWangZhang2017}
 Steven~D. Galbraith, Ping Wang, and Fangguo Zhang.
 \newblock Computing elliptic curve discrete logarithms with improved baby-step
